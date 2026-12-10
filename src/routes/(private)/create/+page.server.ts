@@ -16,7 +16,7 @@ export const load = async ({ locals }) => {
 };
 
 export const actions = {
-	default: async ({ request, locals }) => {
+	create: async ({ request, locals }) => {
 		if (!canManageCourses(locals.user))
 			error(403, 'Only instructors can create courses');
 		const form = await superValidate(request, yup(CourseSchema));

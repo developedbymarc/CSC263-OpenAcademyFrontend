@@ -59,7 +59,13 @@
 	};
 </script>
 
-<form class="course-form flex flex-direction-column gap-1" method="POST" enctype="multipart/form-data" use:enhance>
+<form
+	class="course-form flex flex-direction-column gap-1"
+	method="POST"
+	action="?/create"
+	enctype="multipart/form-data"
+	use:enhance
+>
 	<div class="flex flex-direction-column gap-1">
 		<h2 class="fs2">
 			<span class="text-stroke clr-accent"><Logo /></span> / create course
