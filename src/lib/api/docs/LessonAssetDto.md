@@ -9,7 +9,7 @@ Name | Type
 `id` | string
 `type` | number
 `contentType` | string
-`sizeBytes` | [MeAvatarPutRequestLength](MeAvatarPutRequestLength.md)
+`sizeBytes` | [CoursesCourseIdThumbnailPutRequestLength](CoursesCourseIdThumbnailPutRequestLength.md)
 `durationSeconds` | [LessonAssetDtoDurationSeconds](LessonAssetDtoDurationSeconds.md)
 `order` | [AdminCountDtoCount](AdminCountDtoCount.md)
 `url` | string

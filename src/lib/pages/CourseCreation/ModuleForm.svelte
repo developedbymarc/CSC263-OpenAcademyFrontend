@@ -24,10 +24,28 @@
         }, { taint: false })
     }
 
-	const removeModule = () => form.update((course) => {
-	    course.modules = course.modules.filter((x, _idx) => _idx != idx)
-	    return course;
-	});
+	const removeModule = () =>
+		form.update(
+			(course) => {
+				const modules = course.modules.filter((_, moduleIndex) => moduleIndex !== idx);
+				modules.forEach((module, moduleIndex) => (module.order = moduleIndex));
+				return { ...course, modules };
+			},
+			{ taint: false }
+		);
+
+	const moveModule = (direction: -1 | 1) =>
+		form.update(
+			(course) => {
+				const target = idx + direction;
+				if (target < 0 || target >= course.modules.length) return course;
+				const modules = [...course.modules];
+				[modules[idx], modules[target]] = [modules[target], modules[idx]];
+				modules.forEach((module, moduleIndex) => (module.order = moduleIndex));
+				return { ...course, modules };
+			},
+			{ taint: false }
+		);
 </script>
 
 <div class="flex flex-direction-column gap-1">
@@ -48,10 +66,22 @@
 
             {#if $form.modules.length > 1}
                 <div class="flex gap-0-5">
-                    <Button class="button-outline button-flat">
+                    <Button
+                        type="button"
+                        class="button-outline button-flat"
+                        aria-label="Move module {idx + 1} up"
+                        disabled={idx === 0}
+                        onclick={() => moveModule(-1)}
+                    >
                         <i class="fa-solid fa-caret-up"></i>
                     </Button>
-                    <Button class="button-outline button-flat">
+                    <Button
+                        type="button"
+                        class="button-outline button-flat"
+                        aria-label="Move module {idx + 1} down"
+                        disabled={idx === $form.modules.length - 1}
+                        onclick={() => moveModule(1)}
+                    >
                         <i class="fa-solid fa-caret-down"></i>
                     </Button>
                 </div>
@@ -82,7 +112,7 @@
 
 <div class="flex flex-direction-column gap-1 margin-block-start-1">
     <h2>Lessons</h2>
-    {#each $form.modules[idx].lessons as _, lessonIdx (lessonIdx)}
+    {#each $form.modules[idx].lessons as lesson, lessonIdx (lesson)}
         <Card class="card-medium">
             <LessonForm {form} {errors} {constraints} moduleIdx={idx} idx={lessonIdx} />
         </Card>

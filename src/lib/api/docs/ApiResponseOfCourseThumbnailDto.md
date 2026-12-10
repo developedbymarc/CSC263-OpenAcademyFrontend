@@ -1,20 +1,26 @@
 
-# MeAvatarPutRequestLength
+# ApiResponseOfCourseThumbnailDto
 
 
 ## Properties
 
 Name | Type
 ------------ | -------------
+`success` | boolean
+`data` | [CourseThumbnailDto](CourseThumbnailDto.md)
+`error` | [ApiError](ApiError.md)
 
 ## Example
 
 ```typescript
-import type { MeAvatarPutRequestLength } from ''
+import type { ApiResponseOfCourseThumbnailDto } from ''
 
 // TODO: Update the object below with actual values
 const example = {
-} satisfies MeAvatarPutRequestLength
+  "success": null,
+  "data": null,
+  "error": null,
+} satisfies ApiResponseOfCourseThumbnailDto
 
 console.log(example)
 
@@ -23,7 +29,7 @@ const exampleJSON: string = JSON.stringify(example)
 console.log(exampleJSON)
 
 // Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as MeAvatarPutRequestLength
+const exampleParsed = JSON.parse(exampleJSON) as ApiResponseOfCourseThumbnailDto
 console.log(exampleParsed)
 ```
 

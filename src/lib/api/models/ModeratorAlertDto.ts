@@ -13,13 +13,13 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
-import type { MeAvatarPutRequestLength } from './MeAvatarPutRequestLength';
+import type { CoursesCourseIdThumbnailPutRequestLength } from './CoursesCourseIdThumbnailPutRequestLength';
 import {
-    MeAvatarPutRequestLengthFromJSON,
-    MeAvatarPutRequestLengthFromJSONTyped,
-    MeAvatarPutRequestLengthToJSON,
-    MeAvatarPutRequestLengthToJSONTyped,
-} from './MeAvatarPutRequestLength';
+    CoursesCourseIdThumbnailPutRequestLengthFromJSON,
+    CoursesCourseIdThumbnailPutRequestLengthFromJSONTyped,
+    CoursesCourseIdThumbnailPutRequestLengthToJSON,
+    CoursesCourseIdThumbnailPutRequestLengthToJSONTyped,
+} from './CoursesCourseIdThumbnailPutRequestLength';
 
 /**
  * 
@@ -30,11 +30,11 @@ export interface ModeratorAlertDto {
     /**
      * 
      */
-    id: MeAvatarPutRequestLength;
+    id: CoursesCourseIdThumbnailPutRequestLength;
     /**
      * 
      */
-    reportId: MeAvatarPutRequestLength;
+    reportId: CoursesCourseIdThumbnailPutRequestLength;
     /**
      * 
      */
@@ -76,8 +76,8 @@ export function ModeratorAlertDtoFromJSONTyped(json: any, ignoreDiscriminator: b
     }
     return {
         
-        'id': MeAvatarPutRequestLengthFromJSON(json['id']),
-        'reportId': MeAvatarPutRequestLengthFromJSON(json['reportId']),
+        'id': CoursesCourseIdThumbnailPutRequestLengthFromJSON(json['id']),
+        'reportId': CoursesCourseIdThumbnailPutRequestLengthFromJSON(json['reportId']),
         'contentType': json['contentType'],
         'contentId': json['contentId'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
@@ -96,8 +96,8 @@ export function ModeratorAlertDtoToJSONTyped(value?: ModeratorAlertDto | null, i
 
     return {
         
-        'id': MeAvatarPutRequestLengthToJSON(value['id']),
-        'reportId': MeAvatarPutRequestLengthToJSON(value['reportId']),
+        'id': CoursesCourseIdThumbnailPutRequestLengthToJSON(value['id']),
+        'reportId': CoursesCourseIdThumbnailPutRequestLengthToJSON(value['reportId']),
         'contentType': value['contentType'],
         'contentId': value['contentId'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),

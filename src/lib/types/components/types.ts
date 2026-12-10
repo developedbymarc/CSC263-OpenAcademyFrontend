@@ -19,6 +19,19 @@ type InputOnlyProps = { label: string, errors?: string[], hideLabel?: boolean }
 type TextInputOnlyProps = { type: "text" | "password" | "email", isTextArea?: boolean } & InputOnlyProps;
 export type TextInputProps = TextInputOnlyProps & HTMLInputAttributes;
 
+export type NumberInputProps = Omit<HTMLInputAttributes, "type" | "value"> &
+    InputOnlyProps & { value?: number; min?: number; max?: number; step?: number };
+
+export type RadioInputProps = {
+    label: string;
+    name: string;
+    value: string | number;
+    group?: string | number | null;
+    required?: boolean;
+    disabled?: boolean;
+    id?: string;
+};
+
 type SelectInputOnlyOptions = { options: string[], containerClass?: string } & InputOnlyProps;
 export type SelectInputProps = SelectInputOnlyOptions & HTMLSelectAttributes;
 

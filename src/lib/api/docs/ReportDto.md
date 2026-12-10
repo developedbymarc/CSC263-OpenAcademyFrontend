@@ -6,7 +6,7 @@
 
 Name | Type
 ------------ | -------------
-`id` | [MeAvatarPutRequestLength](MeAvatarPutRequestLength.md)
+`id` | [CoursesCourseIdThumbnailPutRequestLength](CoursesCourseIdThumbnailPutRequestLength.md)
 `issuerId` | string
 `contentType` | string
 `contentId` | string

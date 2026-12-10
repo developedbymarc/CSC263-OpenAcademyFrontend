@@ -22,12 +22,14 @@ import {
 	type Middleware
 } from '#lib/api/index.ts';
 import { ApiResponseOfLessonAssetDtoFromJSON } from '#lib/api/models/ApiResponseOfLessonAssetDto.ts';
+import { ApiResponseOfCourseThumbnailDtoFromJSON } from '#lib/api/models/ApiResponseOfCourseThumbnailDto.ts';
 
 /** Name of the antiforgery header the backend expects (ASP.NET default is "X-CSRF-TOKEN"). */
 const CSRF_HEADER = 'X-CSRF-TOKEN';
 /** Multipart field name of the avatar upload. The generated MeApi.meAvatarPut() cannot send a file (see note in README). */
 const AVATAR_FIELD = 'file';
 const LESSON_ASSET_FIELD = 'File';
+const COURSE_THUMBNAIL_FIELD = 'file';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
@@ -267,6 +269,16 @@ export function createApi(
 			const body = new FormData();
 			body.append(AVATAR_FIELD, file, file.name);
 			return new RawApi(config).put('/Me/avatar', body);
+		},
+		/** PUT /Courses/{id}/thumbnail as multipart; the generated client serializes IFormFile metadata instead of bytes. */
+		uploadCourseThumbnail: async (courseId: string, file: File) => {
+			const body = new FormData();
+			body.append(COURSE_THUMBNAIL_FIELD, file, file.name);
+			const response = await new RawApi(config).put(
+				`/Courses/${encodeURIComponent(courseId)}/thumbnail`,
+				body
+			);
+			return ApiResponseOfCourseThumbnailDtoFromJSON(await response.json());
 		},
 		/** POST lesson media as multipart; the generated methods incorrectly serialize File as a form URL value. */
 		uploadLessonAsset: async (

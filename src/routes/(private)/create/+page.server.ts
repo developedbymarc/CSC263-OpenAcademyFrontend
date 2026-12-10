@@ -1,4 +1,9 @@
-import { CourseSchema, type ICourseData } from '#lib/forms.js';
+import {
+	COURSE_THUMBNAIL_TYPES,
+	MAX_COURSE_THUMBNAIL_SIZE,
+	CourseSchema,
+	type ICourseData
+} from '#lib/forms.js';
 import { superValidate, message } from 'sveltekit-superforms';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { yup } from 'sveltekit-superforms/adapters';
@@ -68,8 +73,73 @@ export const actions = {
 			}
 		}
 
+		const thumbnailFile = form.data.thumbnail;
+		if (thumbnailFile) {
+			const thumbnail = await call(() => api.uploadCourseThumbnail(courseId, thumbnailFile));
+			if (!thumbnail.ok) {
+				return fail(502, {
+					form,
+					thumbnailCourseId: courseId,
+					thumbnailUploadError: `Course content was created, but the thumbnail could not be uploaded: ${thumbnail.error.message}`
+				});
+			}
+			if (!thumbnail.data.data) {
+				return fail(502, {
+					form,
+					thumbnailCourseId: courseId,
+					thumbnailUploadError:
+						`Course content was created, but the API did not confirm the thumbnail upload.`
+				});
+			}
+		}
+
 		// Everything was created: leave the form and open the new course (throws, so nothing below runs).
 		redirect(303, `/courses/${encodeURIComponent(courseId)}`);
+	},
+	uploadThumbnail: async ({ request, locals }) => {
+		if (!canManageCourses(locals.user))
+			error(403, 'Only instructors and admins can upload course thumbnails');
+
+		const formData = await request.formData();
+		const courseId = String(formData.get('courseId') ?? '').trim();
+		const candidate = formData.get('thumbnail');
+		if (!courseId) return fail(400, { thumbnailUploadError: 'The course ID is missing.' });
+		if (!candidate || typeof candidate === 'string' || candidate.size === 0) {
+			return fail(400, {
+				thumbnailCourseId: courseId,
+				thumbnailUploadError: 'Choose an image file to upload.'
+			});
+		}
+		if (!COURSE_THUMBNAIL_TYPES.includes(candidate.type as (typeof COURSE_THUMBNAIL_TYPES)[number])) {
+			return fail(400, {
+				thumbnailCourseId: courseId,
+				thumbnailUploadError: 'Choose a JPEG, PNG, or WebP image.'
+			});
+		}
+		if (candidate.size > MAX_COURSE_THUMBNAIL_SIZE) {
+			return fail(400, {
+				thumbnailCourseId: courseId,
+				thumbnailUploadError: 'The thumbnail must be 5 MB or smaller.'
+			});
+		}
+
+		const result = await call(() => locals.api.uploadCourseThumbnail(courseId, candidate));
+		if (!result.ok) {
+			return fail(
+				result.error.status >= 400 && result.error.status < 600 ? result.error.status : 502,
+				{
+					thumbnailCourseId: courseId,
+					thumbnailUploadError: result.error.message
+				}
+			);
+		}
+		if (!result.data.data) {
+			return fail(502, {
+				thumbnailCourseId: courseId,
+				thumbnailUploadError: 'The API did not confirm the thumbnail upload.'
+			});
+		}
+		return { thumbnailCourseId: courseId, thumbnailUploaded: true };
 	}
 };
 

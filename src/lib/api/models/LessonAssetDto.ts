@@ -20,6 +20,13 @@ import {
     AdminCountDtoCountToJSON,
     AdminCountDtoCountToJSONTyped,
 } from './AdminCountDtoCount';
+import type { CoursesCourseIdThumbnailPutRequestLength } from './CoursesCourseIdThumbnailPutRequestLength';
+import {
+    CoursesCourseIdThumbnailPutRequestLengthFromJSON,
+    CoursesCourseIdThumbnailPutRequestLengthFromJSONTyped,
+    CoursesCourseIdThumbnailPutRequestLengthToJSON,
+    CoursesCourseIdThumbnailPutRequestLengthToJSONTyped,
+} from './CoursesCourseIdThumbnailPutRequestLength';
 import type { LessonAssetDtoDurationSeconds } from './LessonAssetDtoDurationSeconds';
 import {
     LessonAssetDtoDurationSecondsFromJSON,
@@ -27,13 +34,6 @@ import {
     LessonAssetDtoDurationSecondsToJSON,
     LessonAssetDtoDurationSecondsToJSONTyped,
 } from './LessonAssetDtoDurationSeconds';
-import type { MeAvatarPutRequestLength } from './MeAvatarPutRequestLength';
-import {
-    MeAvatarPutRequestLengthFromJSON,
-    MeAvatarPutRequestLengthFromJSONTyped,
-    MeAvatarPutRequestLengthToJSON,
-    MeAvatarPutRequestLengthToJSONTyped,
-} from './MeAvatarPutRequestLength';
 
 /**
  * 
@@ -56,7 +56,7 @@ export interface LessonAssetDto {
     /**
      * 
      */
-    sizeBytes: MeAvatarPutRequestLength;
+    sizeBytes: CoursesCourseIdThumbnailPutRequestLength;
     /**
      * 
      */
@@ -103,7 +103,7 @@ export function LessonAssetDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'id': json['id'],
         'type': json['type'],
         'contentType': json['contentType'],
-        'sizeBytes': MeAvatarPutRequestLengthFromJSON(json['sizeBytes']),
+        'sizeBytes': CoursesCourseIdThumbnailPutRequestLengthFromJSON(json['sizeBytes']),
         'durationSeconds': LessonAssetDtoDurationSecondsFromJSON(json['durationSeconds']),
         'order': AdminCountDtoCountFromJSON(json['order']),
         'url': json['url'],
@@ -125,7 +125,7 @@ export function LessonAssetDtoToJSONTyped(value?: LessonAssetDto | null, ignoreD
         'id': value['id'],
         'type': value['type'],
         'contentType': value['contentType'],
-        'sizeBytes': MeAvatarPutRequestLengthToJSON(value['sizeBytes']),
+        'sizeBytes': CoursesCourseIdThumbnailPutRequestLengthToJSON(value['sizeBytes']),
         'durationSeconds': LessonAssetDtoDurationSecondsToJSON(value['durationSeconds']),
         'order': AdminCountDtoCountToJSON(value['order']),
         'url': value['url'],

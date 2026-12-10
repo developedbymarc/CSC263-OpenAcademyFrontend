@@ -79,15 +79,30 @@ export const ModuleSchema: ObjectSchema<IPureModule> = object().shape({
 	lessons: array().of(LessonSchema).default([])
 });
 
+export const MAX_COURSE_THUMBNAIL_SIZE = 5 * 1024 * 1024;
+export const COURSE_THUMBNAIL_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
 type IPureCourse = Omit<
 	ICourse,
 	'id' | 'createdAt' | 'updatedAt' | 'modules' | 'categories' | 'status' | 'instructorId'
-> & { modules: IPureModule[] };
+> & { modules: IPureModule[]; thumbnail?: File | null };
 export type ICourseData = InferType<typeof CourseSchema>;
 export const CourseSchema: ObjectSchema<IPureCourse> = object().shape({
 	title: string().min(1).max(64).required(),
 	description: string().min(1).max(64).required(),
-	modules: array().of(ModuleSchema).default([])
+	modules: array().of(ModuleSchema).default([]),
+	thumbnail: mixed<File>()
+		.notRequired()
+		.test(
+			'thumbnail-type',
+			'Choose a JPEG, PNG, or WebP image.',
+			(file) => !file || COURSE_THUMBNAIL_TYPES.includes(file.type as (typeof COURSE_THUMBNAIL_TYPES)[number])
+		)
+		.test(
+			'thumbnail-size',
+			'The thumbnail must be 5 MB or smaller.',
+			(file) => !file || file.size <= MAX_COURSE_THUMBNAIL_SIZE
+		)
 });
 
 // Explore / search (validated from the URL query string)

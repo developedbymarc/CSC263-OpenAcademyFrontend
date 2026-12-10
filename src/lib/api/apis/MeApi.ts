@@ -14,15 +14,15 @@
 
 import * as runtime from '../runtime';
 import {
+    type CoursesCourseIdThumbnailPutRequestLength,
+    CoursesCourseIdThumbnailPutRequestLengthFromJSON,
+    CoursesCourseIdThumbnailPutRequestLengthToJSON,
+} from '../models/CoursesCourseIdThumbnailPutRequestLength';
+import {
     type GetMyInfoDto,
     GetMyInfoDtoFromJSON,
     GetMyInfoDtoToJSON,
 } from '../models/GetMyInfoDto';
-import {
-    type MeAvatarPutRequestLength,
-    MeAvatarPutRequestLengthFromJSON,
-    MeAvatarPutRequestLengthToJSON,
-} from '../models/MeAvatarPutRequestLength';
 import {
     type ModelApiResponse,
     ModelApiResponseFromJSON,
@@ -50,7 +50,7 @@ export interface MeAvatarPutRequest {
     /**
      * 
      */
-    length?: MeAvatarPutRequestLength;
+    length?: CoursesCourseIdThumbnailPutRequestLength;
     /**
      * 
      */
@@ -108,7 +108,7 @@ export class MeApi extends runtime.BaseAPI {
                     }
 
         if (requestParameters['length'] != null) {
-            formParams.append('Length', new Blob([JSON.stringify(MeAvatarPutRequestLengthToJSON(requestParameters['length']))], { type: "application/json", }));
+            formParams.append('Length', new Blob([JSON.stringify(CoursesCourseIdThumbnailPutRequestLengthToJSON(requestParameters['length']))], { type: "application/json", }));
                     }
 
         if (requestParameters['name'] != null) {

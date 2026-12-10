@@ -36,6 +36,7 @@ docs/ApiResponseOfCategoryDto.md
 docs/ApiResponseOfCourseCatalogPageDto.md
 docs/ApiResponseOfCourseDto.md
 docs/ApiResponseOfCourseProgressDto.md
+docs/ApiResponseOfCourseThumbnailDto.md
 docs/ApiResponseOfCsrfTokenDto.md
 docs/ApiResponseOfEnrollmentDto.md
 docs/ApiResponseOfIEnumerableOfDeviceSessionDto.md
@@ -73,7 +74,9 @@ docs/CourseDto.md
 docs/CourseProgressApi.md
 docs/CourseProgressDto.md
 docs/CourseProgressDtoCompletionPercentage.md
+docs/CourseThumbnailDto.md
 docs/CoursesApi.md
+docs/CoursesCourseIdThumbnailPutRequestLength.md
 docs/CreateCategoryRequest.md
 docs/CreateCourseRequest.md
 docs/CreateLessonRequest.md
@@ -100,7 +103,6 @@ docs/LessonCompletionDto.md
 docs/LessonDto.md
 docs/LessonProgressDto.md
 docs/MeApi.md
-docs/MeAvatarPutRequestLength.md
 docs/ModelApiResponse.md
 docs/ModerationApi.md
 docs/ModeratorAlertDto.md
@@ -157,6 +159,7 @@ models/ApiResponseOfCategoryDto.ts
 models/ApiResponseOfCourseCatalogPageDto.ts
 models/ApiResponseOfCourseDto.ts
 models/ApiResponseOfCourseProgressDto.ts
+models/ApiResponseOfCourseThumbnailDto.ts
 models/ApiResponseOfCsrfTokenDto.ts
 models/ApiResponseOfEnrollmentDto.ts
 models/ApiResponseOfIEnumerableOfDeviceSessionDto.ts
@@ -191,6 +194,8 @@ models/CourseCategoryDto.ts
 models/CourseDto.ts
 models/CourseProgressDto.ts
 models/CourseProgressDtoCompletionPercentage.ts
+models/CourseThumbnailDto.ts
+models/CoursesCourseIdThumbnailPutRequestLength.ts
 models/CreateCategoryRequest.ts
 models/CreateCourseRequest.ts
 models/CreateLessonRequest.ts
@@ -214,7 +219,6 @@ models/LessonAssetDtoDurationSeconds.ts
 models/LessonCompletionDto.ts
 models/LessonDto.ts
 models/LessonProgressDto.ts
-models/MeAvatarPutRequestLength.ts
 models/ModelApiResponse.ts
 models/ModeratorAlertDto.ts
 models/ModuleCompletionRateDto.ts

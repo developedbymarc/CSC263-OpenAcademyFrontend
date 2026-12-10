@@ -6,6 +6,7 @@
     /* &:has(:user-valid) { --mTextState: var(--clrSuccess) } */
     &:not(:has(select)) { width: 100%; }
     &:has(:user-invalid) { --mTextState: var(--clrError) }
+    &:has(.inpt-radio) { width: auto; gap: 0; }
 
     label {
         font-size: var(--fsInptLabel);
@@ -16,8 +17,30 @@
     }
 
     input[type="checkbox"] { width: var(--inptCheckboxSize); aspect-ratio: 1; }
+    input[type="radio"] {
+        width: var(--inptCheckboxSize);
+        aspect-ratio: 1;
+        accent-color: var(--accent);
+        flex: 0 0 auto;
+    }
 
-    input,
+    .inpt-radio {
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+
+        input {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        label {
+            font-size: var(--fsInptText);
+            cursor: pointer;
+        }
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]),
     select,
     textarea {
         --mState: var(--bgOverlay);
@@ -37,6 +60,11 @@
 
         &:focus-visible { border-color: var(--accent); }
         &:user-invalid { --mState: hsl(from var(--clrError) h s l / var(--inptBgAlpha)); }
+    }
+
+    input[type="radio"]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
     }
 
     .inpt-container__errors {

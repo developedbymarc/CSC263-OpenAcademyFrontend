@@ -36,7 +36,7 @@ async function example() {
     contentDisposition: contentDisposition_example,
     // { [key: string]: Array<string>; } (optional)
     headers: Object,
-    // MeAvatarPutRequestLength (optional)
+    // CoursesCourseIdThumbnailPutRequestLength (optional)
     length: ...,
     // string (optional)
     name: name_example,
@@ -64,7 +64,7 @@ example().catch(console.error);
 | **contentType** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **contentDisposition** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **headers** | `{ [key: string]: Array<string>; }` |  | [Optional] |
-| **length** | [MeAvatarPutRequestLength](MeAvatarPutRequestLength.md) |  | [Optional] [Defaults to `undefined`] |
+| **length** | [CoursesCourseIdThumbnailPutRequestLength](CoursesCourseIdThumbnailPutRequestLength.md) |  | [Optional] [Defaults to `undefined`] |
 | **name** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **fileName** | `string` |  | [Optional] [Defaults to `undefined`] |
 

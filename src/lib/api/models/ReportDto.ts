@@ -13,13 +13,13 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
-import type { MeAvatarPutRequestLength } from './MeAvatarPutRequestLength';
+import type { CoursesCourseIdThumbnailPutRequestLength } from './CoursesCourseIdThumbnailPutRequestLength';
 import {
-    MeAvatarPutRequestLengthFromJSON,
-    MeAvatarPutRequestLengthFromJSONTyped,
-    MeAvatarPutRequestLengthToJSON,
-    MeAvatarPutRequestLengthToJSONTyped,
-} from './MeAvatarPutRequestLength';
+    CoursesCourseIdThumbnailPutRequestLengthFromJSON,
+    CoursesCourseIdThumbnailPutRequestLengthFromJSONTyped,
+    CoursesCourseIdThumbnailPutRequestLengthToJSON,
+    CoursesCourseIdThumbnailPutRequestLengthToJSONTyped,
+} from './CoursesCourseIdThumbnailPutRequestLength';
 
 /**
  * 
@@ -30,7 +30,7 @@ export interface ReportDto {
     /**
      * 
      */
-    id: MeAvatarPutRequestLength;
+    id: CoursesCourseIdThumbnailPutRequestLength;
     /**
      * 
      */
@@ -111,7 +111,7 @@ export function ReportDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean):
     }
     return {
         
-        'id': MeAvatarPutRequestLengthFromJSON(json['id']),
+        'id': CoursesCourseIdThumbnailPutRequestLengthFromJSON(json['id']),
         'issuerId': json['issuerId'],
         'contentType': json['contentType'],
         'contentId': json['contentId'],
@@ -138,7 +138,7 @@ export function ReportDtoToJSONTyped(value?: ReportDto | null, ignoreDiscriminat
 
     return {
         
-        'id': MeAvatarPutRequestLengthToJSON(value['id']),
+        'id': CoursesCourseIdThumbnailPutRequestLengthToJSON(value['id']),
         'issuerId': value['issuerId'],
         'contentType': value['contentType'],
         'contentId': value['contentId'],

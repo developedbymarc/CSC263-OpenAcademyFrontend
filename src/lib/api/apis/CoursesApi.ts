@@ -34,10 +34,20 @@ import {
     ApiResponseOfCourseDtoToJSON,
 } from '../models/ApiResponseOfCourseDto';
 import {
+    type ApiResponseOfCourseThumbnailDto,
+    ApiResponseOfCourseThumbnailDtoFromJSON,
+    ApiResponseOfCourseThumbnailDtoToJSON,
+} from '../models/ApiResponseOfCourseThumbnailDto';
+import {
     type ApiResponseOfEnrollmentDto,
     ApiResponseOfEnrollmentDtoFromJSON,
     ApiResponseOfEnrollmentDtoToJSON,
 } from '../models/ApiResponseOfEnrollmentDto';
+import {
+    type CoursesCourseIdThumbnailPutRequestLength,
+    CoursesCourseIdThumbnailPutRequestLengthFromJSON,
+    CoursesCourseIdThumbnailPutRequestLengthToJSON,
+} from '../models/CoursesCourseIdThumbnailPutRequestLength';
 import {
     type CreateCourseRequest,
     CreateCourseRequestFromJSON,
@@ -84,6 +94,37 @@ export interface CoursesCourseIdPutRequest {
      * 
      */
     updateCourseRequest: UpdateCourseRequest;
+}
+
+export interface CoursesCourseIdThumbnailPutRequest {
+    /**
+     * 
+     */
+    courseId: string;
+    /**
+     * 
+     */
+    contentType?: string;
+    /**
+     * 
+     */
+    contentDisposition?: string;
+    /**
+     * 
+     */
+    headers?: { [key: string]: Array<string>; };
+    /**
+     * 
+     */
+    length?: CoursesCourseIdThumbnailPutRequestLength;
+    /**
+     * 
+     */
+    name?: string;
+    /**
+     * 
+     */
+    fileName?: string;
 }
 
 export interface CoursesCourseIdUnpublishPostRequest {
@@ -303,6 +344,88 @@ export class CoursesApi extends runtime.BaseAPI {
      */
     async coursesCourseIdPut(requestParameters: CoursesCourseIdPutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfCourseDto> {
         const response = await this.coursesCourseIdPutRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for coursesCourseIdThumbnailPut without sending the request
+     */
+    async coursesCourseIdThumbnailPutRequestOpts(requestParameters: CoursesCourseIdThumbnailPutRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['courseId'] == null) {
+            throw new runtime.RequiredError(
+                'courseId',
+                'Required parameter "courseId" was null or undefined when calling coursesCourseIdThumbnailPut().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const consumes: runtime.Consume[] = [
+            { contentType: 'application/x-www-form-urlencoded' },
+        ];
+        // @ts-ignore: canConsumeForm may be unused
+        const canConsumeForm = runtime.canConsumeForm(consumes);
+
+        let formParams: { append(param: string, value: any): any };
+        let useForm = false;
+        if (useForm) {
+            formParams = new FormData();
+        } else {
+            formParams = new URLSearchParams();
+        }
+
+        if (requestParameters['contentType'] != null) {
+            formParams.append('ContentType', requestParameters['contentType'] as any);
+        }
+
+        if (requestParameters['contentDisposition'] != null) {
+            formParams.append('ContentDisposition', requestParameters['contentDisposition'] as any);
+        }
+
+        if (requestParameters['headers'] != null) {
+            formParams.append('Headers', new Blob([JSON.stringify(requestParameters['headers'])], { type: "application/json", }));
+                    }
+
+        if (requestParameters['length'] != null) {
+            formParams.append('Length', new Blob([JSON.stringify(CoursesCourseIdThumbnailPutRequestLengthToJSON(requestParameters['length']))], { type: "application/json", }));
+                    }
+
+        if (requestParameters['name'] != null) {
+            formParams.append('Name', requestParameters['name'] as any);
+        }
+
+        if (requestParameters['fileName'] != null) {
+            formParams.append('FileName', requestParameters['fileName'] as any);
+        }
+
+
+        let urlPath = `/Courses/{courseId}/thumbnail`;
+        urlPath = urlPath.replace('{courseId}', encodeURIComponent(String(requestParameters['courseId'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: formParams,
+        };
+    }
+
+    /**
+     */
+    async coursesCourseIdThumbnailPutRaw(requestParameters: CoursesCourseIdThumbnailPutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiResponseOfCourseThumbnailDto>> {
+        const requestOptions = await this.coursesCourseIdThumbnailPutRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ApiResponseOfCourseThumbnailDtoFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async coursesCourseIdThumbnailPut(requestParameters: CoursesCourseIdThumbnailPutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfCourseThumbnailDto> {
+        const response = await this.coursesCourseIdThumbnailPutRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

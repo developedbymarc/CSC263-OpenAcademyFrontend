@@ -43,31 +43,46 @@ export const actions: Actions = {
 		const formData = await request.formData();
 		const title = String(formData.get('title') ?? '').trim();
 		const description = String(formData.get('description') ?? '').trim();
-		const thresholdValue = String(formData.get('passingPercentage') ?? '');
+		const thresholdValue = String(formData.get('passingPercentage') ?? '').trim();
 		const threshold = Number(thresholdValue);
+		const questionCountValue = String(formData.get('questionCount') ?? '').trim();
+		const questionCount = Number(questionCountValue);
 		const questions: CreateQuizQuestionRequest[] = [];
-		for (let questionIndex = 0; questionIndex < 3; questionIndex++) {
+		if (!Number.isInteger(questionCount) || questionCount < 1 || questionCount > 20) {
+			return fail(400, { error: 'A quiz must contain between 1 and 20 questions.' });
+		}
+		for (let questionIndex = 0; questionIndex < questionCount; questionIndex++) {
 			const text = String(formData.get(`question_${questionIndex}`) ?? '').trim();
-			const options = [0, 1, 2, 3].map((optionIndex) =>
+			const optionCountValue = String(formData.get(`optionCount_${questionIndex}`) ?? '').trim();
+			const optionCount = Number(optionCountValue);
+			if (!Number.isInteger(optionCount) || optionCount < 2 || optionCount > 10) {
+				return fail(400, {
+					error: `Question ${questionIndex + 1} must have between 2 and 10 answer options.`
+				});
+			}
+			const options = Array.from({ length: optionCount }, (_, optionIndex) =>
 				String(formData.get(`option_${questionIndex}_${optionIndex}`) ?? '').trim()
 			);
-			const correctOptionValue = String(formData.get(`correctOption_${questionIndex}`) ?? '');
+			const correctOptionValue = String(formData.get(`correctOption_${questionIndex}`) ?? '').trim();
 			const correctOption = Number(correctOptionValue);
 			if (!text) {
-				if (options.some(Boolean) || correctOptionValue) {
-					return fail(400, { error: `Add text for question ${questionIndex + 1}.` });
-				}
-				continue;
+				return fail(400, { error: `Add text for question ${questionIndex + 1}.` });
 			}
-			const filledOptions = options.filter(Boolean);
+			if (text.length > 1000) {
+				return fail(400, {
+					error: `Question ${questionIndex + 1} must be 1,000 characters or fewer.`
+				});
+			}
 			if (
-				filledOptions.length < 2 ||
-				!correctOptionValue ||
+				options.some((option) => !option) ||
+				options.some((option) => option.length > 500) ||
+				correctOptionValue === '' ||
 				!Number.isInteger(correctOption) ||
-				!options[correctOption]
+				correctOption < 0 ||
+				correctOption >= options.length
 			) {
 				return fail(400, {
-					error: `Question ${questionIndex + 1} needs at least two options and one correct answer.`
+					error: `Question ${questionIndex + 1} needs complete answer options (500 characters max) and one correct answer.`
 				});
 			}
 			questions.push({
@@ -78,10 +93,18 @@ export const actions: Actions = {
 				)
 			});
 		}
-		if (!title || questions.length === 0) {
-			return fail(400, { error: 'Add a quiz title and at least one complete question.' });
+		if (!title || title.length > 200 || questions.length === 0) {
+			return fail(400, { error: 'Add a title of 200 characters or fewer and at least one question.' });
 		}
-		if (!Number.isInteger(threshold) || threshold < 0 || threshold > 100) {
+		if (description.length > 2000) {
+			return fail(400, { error: 'The description must be 2,000 characters or fewer.' });
+		}
+		if (
+			thresholdValue === '' ||
+			!Number.isInteger(threshold) ||
+			threshold < 0 ||
+			threshold > 100
+		) {
 			return fail(400, { error: 'The pass threshold must be a whole percentage from 0 to 100.' });
 		}
 		const result = await call(() =>

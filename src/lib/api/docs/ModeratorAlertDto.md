@@ -6,8 +6,8 @@
 
 Name | Type
 ------------ | -------------
-`id` | [MeAvatarPutRequestLength](MeAvatarPutRequestLength.md)
-`reportId` | [MeAvatarPutRequestLength](MeAvatarPutRequestLength.md)
+`id` | [CoursesCourseIdThumbnailPutRequestLength](CoursesCourseIdThumbnailPutRequestLength.md)
+`reportId` | [CoursesCourseIdThumbnailPutRequestLength](CoursesCourseIdThumbnailPutRequestLength.md)
 `contentType` | string
 `contentId` | string
 `createdAt` | Date
