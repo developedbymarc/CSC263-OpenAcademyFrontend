@@ -42,16 +42,13 @@ export const actions = {
 		if (!me.ok) return applyApiError(form, me.error);
 		const cur = me.data;
 		const { firstName, lastName, headline, bio, expertise } = form.data;
+		const profileUpdate = cur.instructorProfile ? { headline, bio, expertise } : undefined;
 
 		const res = await call(() =>
 			locals.api.me.meInfoPut({
 				updateMyInfoDto: {
 					generalInfo: { firstName, lastName },
-					studentProfile: cur.studentProfile ?? null,
-					instructorProfile: cur.instructorProfile ? { headline, bio, expertise } : null,
-					moderatorProfile: cur.moderatorProfile ?? null,
-					adminProfile: cur.adminProfile ?? null,
-					rootProfile: cur.rootProfile ?? null
+					...(profileUpdate ? { instructorProfile: profileUpdate } : {})
 				}
 			})
 		);

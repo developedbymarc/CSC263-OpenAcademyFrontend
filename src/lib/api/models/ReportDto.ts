@@ -50,7 +50,7 @@ export interface ReportDto {
     /**
      * 
      */
-    reason: number;
+    reason: string;
     /**
      * 
      */
@@ -74,7 +74,7 @@ export interface ReportDto {
     /**
      * 
      */
-    closureReason: number | null;
+    closureReason: string | null;
     /**
      * 
      */

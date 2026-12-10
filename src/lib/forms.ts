@@ -79,8 +79,7 @@ export const ModuleSchema: ObjectSchema<IPureModule> = object().shape({
 	lessons: array().of(LessonSchema).default([])
 });
 
-export const MAX_COURSE_THUMBNAIL_SIZE = 5 * 1024 * 1024;
-export const COURSE_THUMBNAIL_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export const COURSE_THUMBNAIL_TYPES = ['image/jpeg', 'image/png'] as const;
 
 type IPureCourse = Omit<
 	ICourse,
@@ -95,13 +94,8 @@ export const CourseSchema: ObjectSchema<IPureCourse> = object().shape({
 		.notRequired()
 		.test(
 			'thumbnail-type',
-			'Choose a JPEG, PNG, or WebP image.',
+			'Choose a JPEG or PNG image.',
 			(file) => !file || COURSE_THUMBNAIL_TYPES.includes(file.type as (typeof COURSE_THUMBNAIL_TYPES)[number])
-		)
-		.test(
-			'thumbnail-size',
-			'The thumbnail must be 5 MB or smaller.',
-			(file) => !file || file.size <= MAX_COURSE_THUMBNAIL_SIZE
 		)
 });
 

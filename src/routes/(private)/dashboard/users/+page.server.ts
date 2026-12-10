@@ -3,10 +3,14 @@ import { superValidate, message } from 'sveltekit-superforms';
 import { error, fail } from '@sveltejs/kit';
 import { yup } from 'sveltekit-superforms/adapters';
 import { applyApiError, call, toInt } from '#lib/server/api.ts';
-import { isAdminOrRoot, isRoot } from '#lib/utils/roles.ts';
+import { isAdmin, isRoot } from '#lib/utils/roles.ts';
+
+const USER_STATUSES = ['Active', 'Disabled'] as const;
+const isUserStatus = (value: string): value is (typeof USER_STATUSES)[number] =>
+	USER_STATUSES.includes(value as (typeof USER_STATUSES)[number]);
 
 export const load = async ({ locals, url }) => {
-	if (!isAdminOrRoot(locals.user)) error(403, 'Admins only');
+	if (!isAdmin(locals.user)) error(403, 'Admins only');
 	const search = url.searchParams.get('search')?.trim() ?? '';
 	const parsedPage = Number(url.searchParams.get('page') ?? 1);
 	const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
@@ -22,6 +26,7 @@ export const load = async ({ locals, url }) => {
 		)
 	]);
 	return {
+		currentUserId: locals.user?.userId ?? null,
 		moderators: moderators.ok ? (moderators.data.data ?? []) : [],
 		admins: admins?.ok ? (admins.data.data ?? []) : null,
 		accounts: accounts.ok ? accounts.data.data : null,
@@ -43,7 +48,7 @@ export const load = async ({ locals, url }) => {
 const create =
 	(role: 'Moderator' | 'Admin', id: string) =>
 	async ({ request, locals }: { request: Request; locals: App.Locals }) => {
-		if (!isAdminOrRoot(locals.user) || (role === 'Admin' && !isRoot(locals.user))) {
+		if ((role === 'Admin' && !isRoot(locals.user)) || (role === 'Moderator' && !isAdmin(locals.user))) {
 			error(403, 'You do not have permission to create this role');
 		}
 		const form = await superValidate(request, yup(StaffSchema), { id });
@@ -69,7 +74,7 @@ const create =
 const remove =
 	(kind: 'moderator' | 'admin') =>
 	async ({ request, locals }: { request: Request; locals: App.Locals }) => {
-		if (!isAdminOrRoot(locals.user) || (kind === 'admin' && !isRoot(locals.user))) {
+		if ((kind === 'admin' && !isRoot(locals.user)) || (kind === 'moderator' && !isAdmin(locals.user))) {
 			error(403, 'You do not have permission to remove this role');
 		}
 		const id = String((await request.formData()).get('id') ?? '');
@@ -87,14 +92,15 @@ export const actions = {
 	deleteModerator: remove('moderator'),
 	deleteAdmin: remove('admin'),
 	setUserStatus: async ({ request, locals }: { request: Request; locals: App.Locals }) => {
-		if (!isAdminOrRoot(locals.user)) error(403, 'Admins only');
+		if (!isAdmin(locals.user)) error(403, 'Admins only');
 		const formData = await request.formData();
 		const userId = String(formData.get('userId') ?? '');
-		const statusValue = String(formData.get('status') ?? '');
-		const status = Number(statusValue);
+		const status = String(formData.get('status') ?? '');
 		const reason = String(formData.get('reason') ?? '').trim();
-		if (!userId || !statusValue || !Number.isInteger(status))
-			return fail(400, { error: 'Choose a user and a numeric status.' });
+		if (!userId || !isUserStatus(status))
+			return fail(400, { error: 'Choose a valid account status.' });
+		if (status === 'Disabled' && !reason)
+			return fail(400, { error: 'Provide a reason when disabling an account.' });
 		const result = await call(() =>
 			locals.api.admin.adminUsersUserIdStatusPatch({
 				userId,
@@ -106,7 +112,7 @@ export const actions = {
 			: fail(400, { error: result.error.message });
 	},
 	deleteUser: async ({ request, locals }: { request: Request; locals: App.Locals }) => {
-		if (!isAdminOrRoot(locals.user)) error(403, 'Admins only');
+		if (!isAdmin(locals.user)) error(403, 'Admins only');
 		const userId = String((await request.formData()).get('userId') ?? '');
 		if (!userId) return fail(400, { error: 'Choose a user to remove.' });
 		const result = await call(() => locals.api.admin.adminUsersUserIdDelete({ userId }));

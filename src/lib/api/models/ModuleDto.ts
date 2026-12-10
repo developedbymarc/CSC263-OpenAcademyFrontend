@@ -57,7 +57,7 @@ export interface ModuleDto {
     /**
      * 
      */
-    status: number;
+    status: string;
     /**
      * 
      */

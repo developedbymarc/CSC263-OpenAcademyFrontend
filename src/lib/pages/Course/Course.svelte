@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
+	import Button from '#lib/components/Button/Button.svelte';
 	import { resolve } from '$app/paths';
 	import LinkButton from '#lib/components/Button/LinkButton.svelte';
 	import type { ICourseDetail } from '#lib/types/entities/course.ts';
@@ -8,14 +10,19 @@
 		course,
 		progress = null,
 		progressError = null,
-		canViewStudentProgress = false
+		canViewStudentProgress = false,
+		certificateHtml,
+		certificateError = null
 	}: {
 		course: ICourseDetail;
 		progress?: CourseProgressDto | null;
 		progressError?: string | null;
 		canViewStudentProgress?: boolean;
+		certificateHtml?: string;
+		certificateError?: string | null;
 	} = $props();
 
+	let certificatePending = $state(false);
 	const asNumber = (value: unknown) => Number(value);
 	const firstLesson = $derived(
 		[...course.modules]
@@ -62,9 +69,29 @@
 					{/each}
 				</ul>
 			{/each}
+			{#if asNumber(progress.totalLessons) > 0 &&
+			asNumber(progress.completedLessons) === asNumber(progress.totalLessons)}
+				<form
+					method="POST"
+					action="?/certificate"
+					use:enhanceWithPending={(pending) => (certificatePending = pending)}
+				>
+					<Button type="submit" loading={certificatePending}>View certificate</Button>
+				</form>
+			{/if}
 		</section>
 	{:else if progressError}
 		<p class="clr-muted" role="status">Progress could not be loaded: {progressError}</p>
+	{/if}
+	{#if certificateError}<p class="clr-error" role="alert">{certificateError}</p>{/if}
+	{#if certificateHtml}
+		<iframe
+			title="Course certificate"
+			srcdoc={certificateHtml}
+			sandbox=""
+			referrerpolicy="no-referrer"
+			class="course-certificate"
+		></iframe>
 	{/if}
 
 	{#if firstLesson}
@@ -114,3 +141,12 @@
 		>
 	{/if}
 </article>
+
+<style>
+	.course-certificate {
+		width: 100%;
+		min-height: 36rem;
+		border: var(--globBorderThickness) solid var(--bgOverlay);
+		border-radius: var(--globBorderRadius);
+	}
+</style>

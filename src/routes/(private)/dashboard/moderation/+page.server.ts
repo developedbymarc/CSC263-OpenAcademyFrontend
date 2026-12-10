@@ -1,19 +1,22 @@
 import { error, fail } from '@sveltejs/kit';
 import { call } from '#lib/server/api.ts';
-import { canModerate, isAdminOrRoot } from '#lib/utils/roles.ts';
+import { canModerate, isAdmin } from '#lib/utils/roles.ts';
 import type { Actions, PageServerLoad } from './$types';
+
+const isResolutionReason = (value: string): value is 'Resolved' | 'Spam' | 'Other' =>
+	value === 'Resolved' || value === 'Spam' || value === 'Other';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!canModerate(locals.user)) error(403, 'Moderators only');
-	const isAdmin = isAdminOrRoot(locals.user);
+	const admin = isAdmin(locals.user);
 	const [reports, alerts] = await Promise.all([
 		call(() => locals.api.moderation.moderationReportsGet()),
-		isAdmin
+		admin
 			? call(() => locals.api.moderation.moderationAdminAlertsGet({}))
 			: call(() => locals.api.moderation.moderationAlertsGet({}))
 	]);
 	return {
-		isAdmin,
+		isAdmin: admin,
 		reports: reports.ok ? (reports.data.data ?? []) : [],
 		alerts: alerts.ok ? (alerts.data.data ?? []) : [],
 		loadError:
@@ -25,7 +28,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	claim: async ({ request, locals }) => {
-		if (!canModerate(locals.user) || isAdminOrRoot(locals.user))
+		if (!canModerate(locals.user) || isAdmin(locals.user))
 			error(403, 'Only moderators can claim a case');
 		const reportId = Number((await request.formData()).get('reportId'));
 		if (!Number.isSafeInteger(reportId)) return fail(400, { error: 'Invalid case ID.' });
@@ -38,15 +41,16 @@ export const actions: Actions = {
 		if (!canModerate(locals.user)) error(403, 'Moderators and admins only');
 		const formData = await request.formData();
 		const reportId = Number(formData.get('reportId'));
-		const reasonValue = String(formData.get('reason') ?? '');
-		const reason = Number(reasonValue);
+		const reason = String(formData.get('reason') ?? '');
 		const note = String(formData.get('note') ?? '').trim();
-		if (!Number.isSafeInteger(reportId) || !reasonValue || !Number.isInteger(reason) || !note)
-			return fail(400, { error: 'Provide a case ID, decision code, and decision note.' });
+		if (!Number.isSafeInteger(reportId) || !isResolutionReason(reason))
+			return fail(400, { error: 'Provide a case ID and valid decision.' });
+		if (isAdmin(locals.user) && !note)
+			return fail(400, { error: 'Admins must provide a decision note.' });
 		const result = await call(() =>
 			locals.api.moderation.moderationReportsReportIdResolvePost({
 				reportId,
-				resolveReportRequest: { reason, note }
+				resolveReportRequest: { reason, note: note || null }
 			})
 		);
 		return result.ok
@@ -54,7 +58,7 @@ export const actions: Actions = {
 			: fail(400, { error: result.error.message });
 	},
 	escalate: async ({ request, locals }) => {
-		if (!canModerate(locals.user) || isAdminOrRoot(locals.user))
+		if (!canModerate(locals.user) || isAdmin(locals.user))
 			error(403, 'Only moderators can escalate a case');
 		const formData = await request.formData();
 		const reportId = Number(formData.get('reportId'));
@@ -76,7 +80,7 @@ export const actions: Actions = {
 		const alertId = Number((await request.formData()).get('alertId'));
 		if (!Number.isSafeInteger(alertId)) return fail(400, { error: 'Invalid alert ID.' });
 		const result = await call(() =>
-			isAdminOrRoot(locals.user)
+			isAdmin(locals.user)
 				? locals.api.moderation.moderationAdminAlertsAlertIdReadPost({ alertId })
 				: locals.api.moderation.moderationAlertsAlertIdReadPost({ alertId })
 		);

@@ -85,13 +85,13 @@
 			<FileInput
 				label="Course thumbnail (optional)"
 				name="thumbnail"
-				accept="image/jpeg,image/png,image/webp"
+				accept="image/jpeg,image/png"
 				bind:files={$thumbnailFiles}
 				errors={$errors.thumbnail}
 				aria-describedby="thumbnail-requirements"
 			/>
 			<p class="clr-muted fs1" id="thumbnail-requirements">
-				Choose a JPEG, PNG, or WebP image up to 5 MB.
+				Choose a JPEG or PNG image. The API converts it to WebP.
 			</p>
 			{#if thumbnailPreview}
 				<img class="thumbnail-preview" src={thumbnailPreview} alt="Preview of the selected course thumbnail" />
@@ -143,7 +143,7 @@
 					accept="image/jpeg,image/png,image/webp"
 					required
 				/>
-				<p class="clr-muted fs1">JPEG, PNG, or WebP; maximum size 5 MB.</p>
+				<p class="clr-muted fs1">JPEG or PNG image. The API converts it to WebP.</p>
 				<div><Button type="submit" loading={thumbnailUploadPending}>Upload thumbnail</Button></div>
 			</form>
 		{/if}

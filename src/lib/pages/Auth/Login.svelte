@@ -21,6 +21,9 @@
         <a href="{resolve('/')}" data-active="true"><span aria-hidden="true">&lt;</span> Go back</a>
 
         <h2 class="text-align-center"><span class="text-stroke clr-accent">ΘΛ</span> / login</h2>
+        {#if data.emailConfirmed}
+            <p class="clr-accent" role="status">Your email has been confirmed. You can now sign in.</p>
+        {/if}
         <div class="form-container__inputs flex flex-direction-column gap-1-25">
             <TextInput
                 {...$constraints.email}

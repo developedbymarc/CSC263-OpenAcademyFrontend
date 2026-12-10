@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ params, parent, locals }) => {
 export const actions: Actions = {
 	uploadAsset: async ({ request, params, locals }) => {
 		if (!canManageCourses(locals.user))
-			error(403, 'Only instructors and admins can upload lesson assets');
+			error(403, 'Only instructors can upload lesson assets');
 
 		const formData = await request.formData();
 		const file = formData.get('file');

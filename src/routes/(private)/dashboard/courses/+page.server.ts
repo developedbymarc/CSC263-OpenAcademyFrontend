@@ -1,10 +1,14 @@
 import { error, fail } from '@sveltejs/kit';
 import { call, toInt } from '#lib/server/api.ts';
-import { isAdminOrRoot } from '#lib/utils/roles.ts';
+import { isAdmin } from '#lib/utils/roles.ts';
 import type { Actions, PageServerLoad } from './$types';
 
+const COURSE_STATUSES = ['Draft', 'Published', 'ModerationHold'] as const;
+const isCourseStatus = (value: string): value is (typeof COURSE_STATUSES)[number] =>
+	COURSE_STATUSES.includes(value as (typeof COURSE_STATUSES)[number]);
+
 export const load: PageServerLoad = async ({ locals, url }) => {
-	if (!isAdminOrRoot(locals.user)) error(403, 'Admins only');
+	if (!isAdmin(locals.user)) error(403, 'Admins only');
 	const search = url.searchParams.get('search')?.trim() ?? '';
 	const parsedPage = Number(url.searchParams.get('page') ?? 1);
 	const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
@@ -21,14 +25,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions: Actions = {
 	setStatus: async ({ request, locals }) => {
-		if (!isAdminOrRoot(locals.user)) error(403, 'Admins only');
+		if (!isAdmin(locals.user)) error(403, 'Admins only');
 		const formData = await request.formData();
 		const courseId = String(formData.get('courseId') ?? '');
-		const statusValue = String(formData.get('status') ?? '');
-		const status = Number(statusValue);
+		const status = String(formData.get('status') ?? '');
 		const reason = String(formData.get('reason') ?? '').trim();
-		if (!courseId || !statusValue || !Number.isInteger(status))
-			return fail(400, { error: 'Choose a course and numeric status.' });
+		if (!courseId || !isCourseStatus(status))
+			return fail(400, { error: 'Choose a valid course status.' });
 		const result = await call(() =>
 			locals.api.admin.adminCoursesCourseIdStatusPatch({
 				courseId,

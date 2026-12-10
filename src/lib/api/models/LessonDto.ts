@@ -54,7 +54,7 @@ export interface LessonDto {
     /**
      * 
      */
-    status: number;
+    status: string;
 }
 
 /**

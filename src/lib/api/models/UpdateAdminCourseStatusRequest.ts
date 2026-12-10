@@ -22,7 +22,7 @@ export interface UpdateAdminCourseStatusRequest {
     /**
      * 
      */
-    status: number | null;
+    status: 'Draft' | 'Published' | 'ModerationHold' | null;
     /**
      * 
      */

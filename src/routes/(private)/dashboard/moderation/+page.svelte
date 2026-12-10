@@ -64,9 +64,7 @@
 							{report.contentId ?? ''}</strong
 						>
 						<p class="clr-muted">
-							Reported {new Date(report.createdAt).toLocaleString()} · reason code {asNumber(
-								report.reason
-							)}
+							Reported {new Date(report.createdAt).toLocaleString()} · reason {report.reason}
 						</p>
 						{#if report.description}<p>{report.description}</p>{/if}
 						<p class="clr-muted">
@@ -103,9 +101,21 @@
 							class="flex flex-direction-column gap-0-5"
 						>
 							<input type="hidden" name="reportId" value={asNumber(report.id)} />
-							<label>Decision code <input name="reason" type="number" step="1" required /></label>
+							<div class="inpt-container flex flex-direction-column">
+								<label for="decision-{report.id}">Decision</label>
+								<select id="decision-{report.id}" name="reason" required>
+									<option value="" disabled selected>Select a decision</option>
+									<option value="Resolved">Resolved</option>
+									<option value="Spam">Spam</option>
+									<option value="Other">Other</option>
+								</select>
+							</div>
 							<label
-								>Decision note <textarea name="note" rows="2" required maxlength="2000"
+								>Decision note <textarea
+									name="note"
+									rows="2"
+									required={data.isAdmin}
+									maxlength="2000"
 								></textarea></label
 							>
 							<div><Button type="submit" loading={pendingAction === `resolve-${report.id}`}>Document decision and resolve</Button></div>

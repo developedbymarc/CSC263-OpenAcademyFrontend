@@ -8,7 +8,7 @@ import { safeRedirect } from '#lib/server/auth-utils.ts';
 export const load = async ({ locals, url }) => {
   if (locals.user) redirect(303, safeRedirect(url.searchParams.get('redirectTo')));
   const form = await superValidate<ILoginData>(yup(LoginSchema));
-  return { form };
+  return { form, emailConfirmed: url.searchParams.get('emailConfirmed') === 'true' };
 };
 
 export const actions = {

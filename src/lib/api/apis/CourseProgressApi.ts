@@ -44,6 +44,13 @@ export interface CoursesCourseIdModulesModuleIdLessonsLessonIdCompletionPostRequ
     lessonId: string;
 }
 
+export interface CoursesCourseIdProgressCertificateGetRequest {
+    /**
+     * 
+     */
+    courseId: string;
+}
+
 export interface CoursesCourseIdProgressMeGetRequest {
     /**
      * 
@@ -120,6 +127,48 @@ export class CourseProgressApi extends runtime.BaseAPI {
     async coursesCourseIdModulesModuleIdLessonsLessonIdCompletionPost(requestParameters: CoursesCourseIdModulesModuleIdLessonsLessonIdCompletionPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfLessonCompletionDto> {
         const response = await this.coursesCourseIdModulesModuleIdLessonsLessonIdCompletionPostRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for coursesCourseIdProgressCertificateGet without sending the request
+     */
+    async coursesCourseIdProgressCertificateGetRequestOpts(requestParameters: CoursesCourseIdProgressCertificateGetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['courseId'] == null) {
+            throw new runtime.RequiredError(
+                'courseId',
+                'Required parameter "courseId" was null or undefined when calling coursesCourseIdProgressCertificateGet().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/Courses/{courseId}/Progress/Certificate`;
+        urlPath = urlPath.replace('{courseId}', encodeURIComponent(String(requestParameters['courseId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async coursesCourseIdProgressCertificateGetRaw(requestParameters: CoursesCourseIdProgressCertificateGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.coursesCourseIdProgressCertificateGetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     */
+    async coursesCourseIdProgressCertificateGet(requestParameters: CoursesCourseIdProgressCertificateGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.coursesCourseIdProgressCertificateGetRaw(requestParameters, initOverrides);
     }
 
     /**

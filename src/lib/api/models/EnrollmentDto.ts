@@ -34,7 +34,7 @@ export interface EnrollmentDto {
     /**
      * 
      */
-    status: number;
+    status: string;
 }
 
 /**

@@ -10,9 +10,11 @@ export const load = async ({ url, locals }) => {
   // Logged-in users have no business registering again.
   if (locals.user) redirect(303, '/dashboard');
 
-  // The landing page links here with ?role=student|teacher so the role is already selected.
-  const role = url.searchParams.get('role');
-  const initial = Object.values(EUserRole).find((r) => r === role);
+  const requestedRole = url.searchParams.get('role')?.trim().toLowerCase();
+  const initial = Object.values(EUserRole).find((role) =>
+    role.toLowerCase() === requestedRole ||
+    (requestedRole === 'teacher' && role === EUserRole.Instructor)
+  );
   const form = await superValidate<ISignUpData>(initial ? { role: initial } : null, yup(SignUpSchema), { errors: false });
   return { form };
 };

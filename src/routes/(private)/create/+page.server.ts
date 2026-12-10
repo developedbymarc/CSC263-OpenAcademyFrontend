@@ -1,6 +1,5 @@
 import {
 	COURSE_THUMBNAIL_TYPES,
-	MAX_COURSE_THUMBNAIL_SIZE,
 	CourseSchema,
 	type ICourseData
 } from '#lib/forms.js';
@@ -11,7 +10,7 @@ import { applyApiError, call, toInt } from '#lib/server/api.ts';
 import { canManageCourses } from '#lib/utils/roles.ts';
 
 export const load = async ({ locals }) => {
-	if (!canManageCourses(locals.user)) error(403, 'Only instructors and admins can create courses');
+	if (!canManageCourses(locals.user)) error(403, 'Only instructors can create courses');
 	const form = await superValidate<ICourseData>(yup(CourseSchema));
 	return { form };
 };
@@ -19,7 +18,7 @@ export const load = async ({ locals }) => {
 export const actions = {
 	default: async ({ request, locals }) => {
 		if (!canManageCourses(locals.user))
-			error(403, 'Only instructors and admins can create courses');
+			error(403, 'Only instructors can create courses');
 		const form = await superValidate(request, yup(CourseSchema));
 		if (!form.valid) return fail(400, { form });
 		const { api } = locals;
@@ -98,7 +97,7 @@ export const actions = {
 	},
 	uploadThumbnail: async ({ request, locals }) => {
 		if (!canManageCourses(locals.user))
-			error(403, 'Only instructors and admins can upload course thumbnails');
+			error(403, 'Only instructors can upload course thumbnails');
 
 		const formData = await request.formData();
 		const courseId = String(formData.get('courseId') ?? '').trim();
@@ -113,13 +112,7 @@ export const actions = {
 		if (!COURSE_THUMBNAIL_TYPES.includes(candidate.type as (typeof COURSE_THUMBNAIL_TYPES)[number])) {
 			return fail(400, {
 				thumbnailCourseId: courseId,
-				thumbnailUploadError: 'Choose a JPEG, PNG, or WebP image.'
-			});
-		}
-		if (candidate.size > MAX_COURSE_THUMBNAIL_SIZE) {
-			return fail(400, {
-				thumbnailCourseId: courseId,
-				thumbnailUploadError: 'The thumbnail must be 5 MB or smaller.'
+				thumbnailUploadError: 'Choose a JPEG or PNG image.'
 			});
 		}
 

@@ -26,11 +26,14 @@ import { ApiResponseOfCourseThumbnailDtoFromJSON } from '#lib/api/models/ApiResp
 
 /** Name of the antiforgery header the backend expects (ASP.NET default is "X-CSRF-TOKEN"). */
 const CSRF_HEADER = 'X-CSRF-TOKEN';
-/** Multipart field name of the avatar upload. The generated MeApi.meAvatarPut() cannot send a file (see note in README). */
-const AVATAR_FIELD = 'file';
-const LESSON_ASSET_FIELD = 'File';
-const COURSE_THUMBNAIL_FIELD = 'file';
+/** Multipart field names required by the API contract; generated IFormFile serialization is incorrect. */
+const AVATAR_FIELD = 'profileImage';
+const LESSON_ASSET_FIELD = 'file';
+const COURSE_THUMBNAIL_FIELD = 'thumbnailImage';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const API_ORIGIN = new URL(API_BASE_URL).origin;
+
+class CsrfTokenError extends Error {}
 
 /**
  * The generator emits an empty interface (`CourseCatalogPageDtoPage`, `{}`) for every int/long in the OpenAPI document
@@ -79,6 +82,9 @@ async function toFailure(e: unknown): Promise<ApiFailure> {
 			/* not JSON */
 		}
 		return { status, code: String(status), message: e.response.statusText || 'Request failed' };
+	}
+	if (e instanceof CsrfTokenError) {
+		return { status: 0, code: 'csrf', message: e.message };
 	}
 	return { status: 0, code: 'network', message: 'Could not reach the server' };
 }
@@ -179,8 +185,12 @@ function parseSetCookie(header: string): ParsedCookie {
 
 // ---------- api factory ----------
 
-/** Used only for multipart endpoints the generated client serializes incorrectly. */
+/** Raw requests for multipart endpoints and non-JSON responses the generated client cannot deserialize. */
 class RawApi extends BaseAPI {
+	get(path: string) {
+		return this.request({ path, method: 'GET', headers: {} });
+	}
+
 	put(path: string, body: FormData) {
 		return this.request({ path, method: 'PUT', headers: {}, body });
 	}
@@ -206,11 +216,16 @@ export function createApi(
 
 	const middleware: Middleware = {
 		async pre({ url, init }) {
+			if (new URL(url).origin !== API_ORIGIN) {
+				throw new Error('Refusing to send API credentials outside the configured API origin.');
+			}
 			const headers = new Headers(init.headers);
 			const method = (init.method ?? 'GET').toUpperCase();
 			if (!SAFE_METHODS.has(method) && !url.includes('/Auth/csrf')) {
-				csrf ??= (await auth.authCsrfGet().catch(() => null))?.data?.requestToken ?? null;
-				if (csrf) headers.set(CSRF_HEADER, csrf);
+				if (!csrf) csrf = (await auth.authCsrfGet()).data?.requestToken ?? null;
+				if (!csrf)
+					throw new CsrfTokenError('Could not obtain the CSRF token; the request was not sent.');
+				headers.set(CSRF_HEADER, csrf);
 			}
 			headers.set('Cookie', [...jar].map(([k, v]) => `${k}=${v}`).join('; '));
 			// The backend only sees plain HTTP from this container: pass on what the visitor used.
@@ -245,6 +260,7 @@ export function createApi(
 
 	const config = new Configuration({
 		basePath: API_BASE_URL.replace(/\/+$/, ''),
+		credentials: 'include',
 		fetchApi: event.fetch,
 		middleware: [middleware]
 	});
@@ -280,6 +296,11 @@ export function createApi(
 			);
 			return ApiResponseOfCourseThumbnailDtoFromJSON(await response.json());
 		},
+		/** The certificate endpoint returns raw HTML rather than an ApiResponse envelope. */
+		getCourseCertificate: (courseId: string) =>
+			new RawApi(config)
+				.get(`/Courses/${encodeURIComponent(courseId)}/Progress/Certificate`)
+				.then((response) => response.text()),
 		/** POST lesson media as multipart; the generated methods incorrectly serialize File as a form URL value. */
 		uploadLessonAsset: async (
 			courseId: string,

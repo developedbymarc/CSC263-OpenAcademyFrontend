@@ -41,23 +41,23 @@ export interface UpdateMyInfoDto {
     /**
      * 
      */
-    studentProfile: object | null;
+    studentProfile?: object | null;
     /**
      * 
      */
-    instructorProfile: InstructorProfileInfoDto | null;
+    instructorProfile?: InstructorProfileInfoDto | null;
     /**
      * 
      */
-    moderatorProfile: object | null;
+    moderatorProfile?: object | null;
     /**
      * 
      */
-    adminProfile: object | null;
+    adminProfile?: object | null;
     /**
      * 
      */
-    rootProfile: object | null;
+    rootProfile?: object | null;
 }
 
 /**
@@ -65,11 +65,6 @@ export interface UpdateMyInfoDto {
  */
 export function instanceOfUpdateMyInfoDto(value: object): value is UpdateMyInfoDto {
     if (!('generalInfo' in value) || value['generalInfo'] === undefined) return false;
-    if (!('studentProfile' in value) || value['studentProfile'] === undefined) return false;
-    if (!('instructorProfile' in value) || value['instructorProfile'] === undefined) return false;
-    if (!('moderatorProfile' in value) || value['moderatorProfile'] === undefined) return false;
-    if (!('adminProfile' in value) || value['adminProfile'] === undefined) return false;
-    if (!('rootProfile' in value) || value['rootProfile'] === undefined) return false;
     return true;
 }
 

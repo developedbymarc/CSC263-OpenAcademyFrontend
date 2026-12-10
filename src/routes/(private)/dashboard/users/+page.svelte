@@ -1,12 +1,14 @@
 <script lang="ts">
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
+	import SelectInput from '#lib/components/Inputs/SelectInput.svelte';
 	import StaffForm from '#lib/pages/Dashboard/StaffForm.svelte';
 	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, form: actionData } = $props();
 	let pendingAction = $state<string | null>(null);
 	let searchPending = $state(false);
+	const userStatuses = ['Active', 'Disabled'];
 	$effect(() => {
 		if (data.search !== undefined && data.page > 0) searchPending = false;
 	});
@@ -61,7 +63,7 @@
 					<div>
 						<strong>{account.firstName} {account.lastName}</strong>
 						<p class="clr-muted">
-							{account.email} · {account.roles.join(', ')} · status {asNumber(account.status)}
+							{account.email} · {account.roles.join(', ')} · status {account.status}
 						</p>
 						<p class="clr-muted fs1">
 							{asNumber(account.ownedCourseCount)} courses · {asNumber(
@@ -75,6 +77,9 @@
 							</p>{/if}
 					</div>
 				</div>
+				{#if account.userId === data.currentUserId || account.roles.some((role) => ['Admin', 'Root'].includes(role))}
+					<p class="clr-muted">This account cannot be changed here.</p>
+				{:else}
 				<div class="flex gap-0-5">
 					<form
 						method="POST"
@@ -84,15 +89,13 @@
 						class="flex align-items-center gap-0-5"
 					>
 						<input type="hidden" name="userId" value={account.userId} />
-						<label
-							>Set status code <input
-								name="status"
-								type="number"
-								step="1"
-								value={asNumber(account.status)}
-								required
-							/></label
-						>
+						<SelectInput
+							label="Status"
+							id="user-status-{account.userId}"
+							name="status"
+							value={account.status}
+							options={userStatuses}
+						/>
 						<label>Reason <input name="reason" maxlength="500" /></label>
 						<Button type="submit" loading={pendingAction === `status-${account.userId}`}>Update status</Button>
 					</form>
@@ -112,6 +115,7 @@
 						>
 					</form>
 				</div>
+				{/if}
 			</Card>
 		{:else}
 			<p class="clr-muted">No matching accounts.</p>

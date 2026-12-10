@@ -22,7 +22,7 @@ export interface UpdateAdminUserStatusRequest {
     /**
      * 
      */
-    status: number | null;
+    status: 'Active' | 'Disabled' | null;
     /**
      * 
      */

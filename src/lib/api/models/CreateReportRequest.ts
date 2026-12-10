@@ -30,7 +30,7 @@ export interface CreateReportRequest {
     /**
      * 
      */
-    reason: number;
+    reason: string;
     /**
      * 
      */

@@ -1,11 +1,13 @@
 <script lang="ts">
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
+	import SelectInput from '#lib/components/Inputs/SelectInput.svelte';
 	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, form } = $props();
 	let statusUpdatePending = $state<string | null>(null);
 	let searchPending = $state(false);
+	const courseStatuses = ['Draft', 'Published', 'ModerationHold'];
 	$effect(() => {
 		if (data.search !== undefined && data.page > 0) searchPending = false;
 	});
@@ -30,7 +32,7 @@
 				<div>
 					<h3>{course.title}</h3>
 					<p class="clr-muted">
-						Instructor: {course.instructorName} · status {asNumber(course.status)}
+						Instructor: {course.instructorName} · status {course.status}
 					</p>
 					<p class="clr-muted">
 						{asNumber(course.activeEnrollmentCount)} active enrollments · {asNumber(
@@ -48,15 +50,13 @@
 				class="flex align-items-center gap-0-5"
 			>
 				<input type="hidden" name="courseId" value={course.courseId} />
-				<label
-					>Status code <input
-						name="status"
-						type="number"
-						step="1"
-						value={asNumber(course.status)}
-						required
-					/></label
-				>
+				<SelectInput
+					label="Status"
+					id="course-status-{course.courseId}"
+					name="status"
+					value={course.status}
+					options={courseStatuses}
+				/>
 				<label>Reason <input name="reason" maxlength="500" /></label>
 				<Button type="submit" loading={statusUpdatePending === course.courseId}>Update status</Button>
 			</form>

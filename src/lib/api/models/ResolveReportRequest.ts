@@ -22,7 +22,7 @@ export interface ResolveReportRequest {
     /**
      * 
      */
-    reason: number;
+    reason: 'Resolved' | 'Spam' | 'Other';
     /**
      * 
      */

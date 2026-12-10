@@ -7,8 +7,8 @@ import { applyApiError, call } from '#lib/server/api.ts';
 // /auth/confirm-email?userId=..&token=..  -> confirms the address (link from the email)
 // /auth/confirm-email?email=..            -> "check your inbox" + resend form (after signup)
 export const load = async ({ url, locals }) => {
-  const userId = url.searchParams.get('userId');
-  const token = url.searchParams.get('token');
+  const userId = url.searchParams.get('UserId') ?? url.searchParams.get('userId');
+  const token = url.searchParams.get('Token') ?? url.searchParams.get('token');
   const form = await superValidate<IEmailData>({ email: url.searchParams.get('email') ?? '' }, yup(EmailSchema));
 
   if (userId && token) {

@@ -5,7 +5,7 @@
 
 	const roles = [
 		{ role: EUserRole.Student, title: "Student", description: "Student learning on my own" },
-		{ role: EUserRole.Teacher, title: "Teacher", description: "Educator with a classroom" }
+		{ role: EUserRole.Instructor, title: "Instructor", description: "Educator creating courses" }
 	];
 </script>
 

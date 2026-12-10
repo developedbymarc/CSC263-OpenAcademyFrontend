@@ -1,9 +1,9 @@
-import { isAdminOrRoot } from '#lib/utils/roles.ts';
+import { isAdmin } from '#lib/utils/roles.ts';
 import { call } from '#lib/server/api.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	const isAdmin = isAdminOrRoot(locals.user);
+	const admin = isAdmin(locals.user);
 	const defaultTo = new Date();
 	const defaultFrom = new Date(defaultTo.getTime() - 30 * 24 * 60 * 60 * 1000);
 	const requestedFrom = new Date(url.searchParams.get('from') ?? '');
@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		requestedFrom <= requestedTo;
 	const from = hasValidRange ? requestedFrom : defaultFrom;
 	const to = hasValidRange ? requestedTo : defaultTo;
-	const report = isAdmin
+	const report = admin
 		? await call(() =>
 				locals.api.admin.adminReportsPlatformGet({
 					from,
@@ -23,7 +23,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			)
 		: null;
 	return {
-		isAdmin,
+		isAdmin: admin,
 		firstName: locals.user?.firstName ?? '',
 		report: report?.ok ? report.data.data : null,
 		reportError: report && !report.ok ? report.error.message : null,

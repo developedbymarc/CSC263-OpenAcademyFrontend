@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Course from '#lib/pages/Course/Course.svelte';
 
-	let { data } = $props();
+	let { data, form } = $props();
 </script>
 
 <Course
@@ -9,4 +9,6 @@
 	progress={data.studentProgress}
 	progressError={data.progressError}
 	canViewStudentProgress={data.canViewStudentProgress}
+	certificateHtml={form?.certificateHtml}
+	certificateError={form?.certificateError}
 />

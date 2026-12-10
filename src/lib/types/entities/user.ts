@@ -7,8 +7,8 @@ import type { IRefreshToken } from "./token";
 
 
 export enum EUserRole {
-    Student = "student",
-    Teacher = "teacher",
+    Student = "Student",
+    Instructor = "Instructor",
 };
 export enum EAccountStatus { Active, Inactive, Disabled };
 export interface IUser extends IEntity, ITimeStamped {
