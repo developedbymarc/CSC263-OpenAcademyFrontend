@@ -11,7 +11,7 @@ Name | Type
 `contentType` | string
 `sizeBytes` | [MeAvatarPutRequestLength](MeAvatarPutRequestLength.md)
 `durationSeconds` | [LessonAssetDtoDurationSeconds](LessonAssetDtoDurationSeconds.md)
-`order` | [CourseCatalogPageDtoPage](CourseCatalogPageDtoPage.md)
+`order` | [AdminCountDtoCount](AdminCountDtoCount.md)
 `url` | string
 `urlExpiresAt` | Date
 

@@ -4,10 +4,79 @@ All URIs are relative to *https://localhost:7034*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
+| [**coursesCourseIdDelete**](CoursesApi.md#coursescourseiddelete) | **DELETE** /Courses/{courseId} |  |
 | [**coursesCourseIdEnrollmentsPost**](CoursesApi.md#coursescourseidenrollmentspost) | **POST** /Courses/{courseId}/enrollments |  |
+| [**coursesCourseIdPublishPost**](CoursesApi.md#coursescourseidpublishpost) | **POST** /Courses/{courseId}/publish |  |
+| [**coursesCourseIdPut**](CoursesApi.md#coursescourseidput) | **PUT** /Courses/{courseId} |  |
+| [**coursesCourseIdUnpublishPost**](CoursesApi.md#coursescourseidunpublishpost) | **POST** /Courses/{courseId}/unpublish |  |
 | [**coursesGet**](CoursesApi.md#coursesget) | **GET** /Courses |  |
 | [**coursesPost**](CoursesApi.md#coursespost) | **POST** /Courses |  |
 
+
+
+## coursesCourseIdDelete
+
+> ModelApiResponse coursesCourseIdDelete(courseId)
+
+
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CoursesApi,
+} from '';
+import type { CoursesCourseIdDeleteRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new CoursesApi();
+
+  const body = {
+    // string
+    courseId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+  } satisfies CoursesCourseIdDeleteRequest;
+
+  try {
+    const data = await api.coursesCourseIdDelete(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **courseId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**ModelApiResponse**](ModelApiResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `text/plain`, `application/json`, `text/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
 ## coursesCourseIdEnrollmentsPost
@@ -75,6 +144,204 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## coursesCourseIdPublishPost
+
+> ApiResponseOfCourseDto coursesCourseIdPublishPost(courseId)
+
+
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CoursesApi,
+} from '';
+import type { CoursesCourseIdPublishPostRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new CoursesApi();
+
+  const body = {
+    // string
+    courseId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+  } satisfies CoursesCourseIdPublishPostRequest;
+
+  try {
+    const data = await api.coursesCourseIdPublishPost(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **courseId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**ApiResponseOfCourseDto**](ApiResponseOfCourseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `text/plain`, `application/json`, `text/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## coursesCourseIdPut
+
+> ApiResponseOfCourseDto coursesCourseIdPut(courseId, updateCourseRequest)
+
+
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CoursesApi,
+} from '';
+import type { CoursesCourseIdPutRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new CoursesApi();
+
+  const body = {
+    // string
+    courseId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // UpdateCourseRequest
+    updateCourseRequest: ...,
+  } satisfies CoursesCourseIdPutRequest;
+
+  try {
+    const data = await api.coursesCourseIdPut(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **courseId** | `string` |  | [Defaults to `undefined`] |
+| **updateCourseRequest** | [UpdateCourseRequest](UpdateCourseRequest.md) |  | |
+
+### Return type
+
+[**ApiResponseOfCourseDto**](ApiResponseOfCourseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`, `text/json`, `application/*+json`
+- **Accept**: `text/plain`, `application/json`, `text/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## coursesCourseIdUnpublishPost
+
+> ApiResponseOfCourseDto coursesCourseIdUnpublishPost(courseId)
+
+
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CoursesApi,
+} from '';
+import type { CoursesCourseIdUnpublishPostRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new CoursesApi();
+
+  const body = {
+    // string
+    courseId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+  } satisfies CoursesCourseIdUnpublishPostRequest;
+
+  try {
+    const data = await api.coursesCourseIdUnpublishPost(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **courseId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**ApiResponseOfCourseDto**](ApiResponseOfCourseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `text/plain`, `application/json`, `text/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## coursesGet
 
 > ApiResponseOfCourseCatalogPageDto coursesGet(title, category, page, pageSize)
@@ -99,9 +366,9 @@ async function example() {
     title: title_example,
     // string (optional)
     category: category_example,
-    // CoursesGetPageParameter (optional)
+    // AdminUsersGetPageParameter (optional)
     page: 56,
-    // CoursesGetPageSizeParameter (optional)
+    // AdminUsersGetPageSizeParameter (optional)
     pageSize: 56,
   } satisfies CoursesGetRequest;
 

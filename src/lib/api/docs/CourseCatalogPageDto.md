@@ -7,9 +7,9 @@
 Name | Type
 ------------ | -------------
 `items` | [Array&lt;CourseCatalogItemDto&gt;](CourseCatalogItemDto.md)
-`page` | [CourseCatalogPageDtoPage](CourseCatalogPageDtoPage.md)
-`pageSize` | [CourseCatalogPageDtoPage](CourseCatalogPageDtoPage.md)
-`totalCount` | [CourseCatalogPageDtoPage](CourseCatalogPageDtoPage.md)
+`page` | [AdminCountDtoCount](AdminCountDtoCount.md)
+`pageSize` | [AdminCountDtoCount](AdminCountDtoCount.md)
+`totalCount` | [AdminCountDtoCount](AdminCountDtoCount.md)
 
 ## Example
 

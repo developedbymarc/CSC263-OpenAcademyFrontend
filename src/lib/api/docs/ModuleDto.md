@@ -10,8 +10,9 @@ Name | Type
 `courseId` | string
 `title` | string
 `description` | string
-`order` | [CourseCatalogPageDtoPage](CourseCatalogPageDtoPage.md)
+`order` | [AdminCountDtoCount](AdminCountDtoCount.md)
 `status` | number
+`quizzes` | [Array&lt;ModuleQuizDto&gt;](ModuleQuizDto.md)
 
 ## Example
 
@@ -26,6 +27,7 @@ const example = {
   "description": null,
   "order": null,
   "status": null,
+  "quizzes": null,
 } satisfies ModuleDto
 
 console.log(example)

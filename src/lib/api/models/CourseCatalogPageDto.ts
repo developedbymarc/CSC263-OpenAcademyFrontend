@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { AdminCountDtoCount } from './AdminCountDtoCount';
+import {
+    AdminCountDtoCountFromJSON,
+    AdminCountDtoCountFromJSONTyped,
+    AdminCountDtoCountToJSON,
+    AdminCountDtoCountToJSONTyped,
+} from './AdminCountDtoCount';
 import type { CourseCatalogItemDto } from './CourseCatalogItemDto';
 import {
     CourseCatalogItemDtoFromJSON,
@@ -20,13 +27,6 @@ import {
     CourseCatalogItemDtoToJSON,
     CourseCatalogItemDtoToJSONTyped,
 } from './CourseCatalogItemDto';
-import type { CourseCatalogPageDtoPage } from './CourseCatalogPageDtoPage';
-import {
-    CourseCatalogPageDtoPageFromJSON,
-    CourseCatalogPageDtoPageFromJSONTyped,
-    CourseCatalogPageDtoPageToJSON,
-    CourseCatalogPageDtoPageToJSONTyped,
-} from './CourseCatalogPageDtoPage';
 
 /**
  * 
@@ -41,15 +41,15 @@ export interface CourseCatalogPageDto {
     /**
      * 
      */
-    page: CourseCatalogPageDtoPage;
+    page: AdminCountDtoCount;
     /**
      * 
      */
-    pageSize: CourseCatalogPageDtoPage;
+    pageSize: AdminCountDtoCount;
     /**
      * 
      */
-    totalCount: CourseCatalogPageDtoPage;
+    totalCount: AdminCountDtoCount;
 }
 
 /**
@@ -74,9 +74,9 @@ export function CourseCatalogPageDtoFromJSONTyped(json: any, ignoreDiscriminator
     return {
         
         'items': ((json['items'] as Array<any>).map(CourseCatalogItemDtoFromJSON)),
-        'page': CourseCatalogPageDtoPageFromJSON(json['page']),
-        'pageSize': CourseCatalogPageDtoPageFromJSON(json['pageSize']),
-        'totalCount': CourseCatalogPageDtoPageFromJSON(json['totalCount']),
+        'page': AdminCountDtoCountFromJSON(json['page']),
+        'pageSize': AdminCountDtoCountFromJSON(json['pageSize']),
+        'totalCount': AdminCountDtoCountFromJSON(json['totalCount']),
     };
 }
 
@@ -92,9 +92,9 @@ export function CourseCatalogPageDtoToJSONTyped(value?: CourseCatalogPageDto | n
     return {
         
         'items': ((value['items'] as Array<any>).map(CourseCatalogItemDtoToJSON)),
-        'page': CourseCatalogPageDtoPageToJSON(value['page']),
-        'pageSize': CourseCatalogPageDtoPageToJSON(value['pageSize']),
-        'totalCount': CourseCatalogPageDtoPageToJSON(value['totalCount']),
+        'page': AdminCountDtoCountToJSON(value['page']),
+        'pageSize': AdminCountDtoCountToJSON(value['pageSize']),
+        'totalCount': AdminCountDtoCountToJSON(value['totalCount']),
     };
 }
 

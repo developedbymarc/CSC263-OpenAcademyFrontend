@@ -14,6 +14,16 @@
 
 import * as runtime from '../runtime';
 import {
+    type AdminUsersGetPageParameter,
+    AdminUsersGetPageParameterFromJSON,
+    AdminUsersGetPageParameterToJSON,
+} from '../models/AdminUsersGetPageParameter';
+import {
+    type AdminUsersGetPageSizeParameter,
+    AdminUsersGetPageSizeParameterFromJSON,
+    AdminUsersGetPageSizeParameterToJSON,
+} from '../models/AdminUsersGetPageSizeParameter';
+import {
     type ApiResponseOfCourseCatalogPageDto,
     ApiResponseOfCourseCatalogPageDtoFromJSON,
     ApiResponseOfCourseCatalogPageDtoToJSON,
@@ -29,22 +39,54 @@ import {
     ApiResponseOfEnrollmentDtoToJSON,
 } from '../models/ApiResponseOfEnrollmentDto';
 import {
-    type CoursesGetPageParameter,
-    CoursesGetPageParameterFromJSON,
-    CoursesGetPageParameterToJSON,
-} from '../models/CoursesGetPageParameter';
-import {
-    type CoursesGetPageSizeParameter,
-    CoursesGetPageSizeParameterFromJSON,
-    CoursesGetPageSizeParameterToJSON,
-} from '../models/CoursesGetPageSizeParameter';
-import {
     type CreateCourseRequest,
     CreateCourseRequestFromJSON,
     CreateCourseRequestToJSON,
 } from '../models/CreateCourseRequest';
+import {
+    type ModelApiResponse,
+    ModelApiResponseFromJSON,
+    ModelApiResponseToJSON,
+} from '../models/ModelApiResponse';
+import {
+    type UpdateCourseRequest,
+    UpdateCourseRequestFromJSON,
+    UpdateCourseRequestToJSON,
+} from '../models/UpdateCourseRequest';
+
+export interface CoursesCourseIdDeleteRequest {
+    /**
+     * 
+     */
+    courseId: string;
+}
 
 export interface CoursesCourseIdEnrollmentsPostRequest {
+    /**
+     * 
+     */
+    courseId: string;
+}
+
+export interface CoursesCourseIdPublishPostRequest {
+    /**
+     * 
+     */
+    courseId: string;
+}
+
+export interface CoursesCourseIdPutRequest {
+    /**
+     * 
+     */
+    courseId: string;
+    /**
+     * 
+     */
+    updateCourseRequest: UpdateCourseRequest;
+}
+
+export interface CoursesCourseIdUnpublishPostRequest {
     /**
      * 
      */
@@ -63,11 +105,11 @@ export interface CoursesGetRequest {
     /**
      * 
      */
-    page?: CoursesGetPageParameter;
+    page?: AdminUsersGetPageParameter;
     /**
      * 
      */
-    pageSize?: CoursesGetPageSizeParameter;
+    pageSize?: AdminUsersGetPageSizeParameter;
 }
 
 export interface CoursesPostRequest {
@@ -81,6 +123,49 @@ export interface CoursesPostRequest {
  * 
  */
 export class CoursesApi extends runtime.BaseAPI {
+
+    /**
+     * Creates request options for coursesCourseIdDelete without sending the request
+     */
+    async coursesCourseIdDeleteRequestOpts(requestParameters: CoursesCourseIdDeleteRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['courseId'] == null) {
+            throw new runtime.RequiredError(
+                'courseId',
+                'Required parameter "courseId" was null or undefined when calling coursesCourseIdDelete().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/Courses/{courseId}`;
+        urlPath = urlPath.replace('{courseId}', encodeURIComponent(String(requestParameters['courseId'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async coursesCourseIdDeleteRaw(requestParameters: CoursesCourseIdDeleteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ModelApiResponse>> {
+        const requestOptions = await this.coursesCourseIdDeleteRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ModelApiResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async coursesCourseIdDelete(requestParameters: CoursesCourseIdDeleteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ModelApiResponse> {
+        const response = await this.coursesCourseIdDeleteRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Creates request options for coursesCourseIdEnrollmentsPost without sending the request
@@ -122,6 +207,145 @@ export class CoursesApi extends runtime.BaseAPI {
      */
     async coursesCourseIdEnrollmentsPost(requestParameters: CoursesCourseIdEnrollmentsPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfEnrollmentDto> {
         const response = await this.coursesCourseIdEnrollmentsPostRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for coursesCourseIdPublishPost without sending the request
+     */
+    async coursesCourseIdPublishPostRequestOpts(requestParameters: CoursesCourseIdPublishPostRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['courseId'] == null) {
+            throw new runtime.RequiredError(
+                'courseId',
+                'Required parameter "courseId" was null or undefined when calling coursesCourseIdPublishPost().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/Courses/{courseId}/publish`;
+        urlPath = urlPath.replace('{courseId}', encodeURIComponent(String(requestParameters['courseId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async coursesCourseIdPublishPostRaw(requestParameters: CoursesCourseIdPublishPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiResponseOfCourseDto>> {
+        const requestOptions = await this.coursesCourseIdPublishPostRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ApiResponseOfCourseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async coursesCourseIdPublishPost(requestParameters: CoursesCourseIdPublishPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfCourseDto> {
+        const response = await this.coursesCourseIdPublishPostRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for coursesCourseIdPut without sending the request
+     */
+    async coursesCourseIdPutRequestOpts(requestParameters: CoursesCourseIdPutRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['courseId'] == null) {
+            throw new runtime.RequiredError(
+                'courseId',
+                'Required parameter "courseId" was null or undefined when calling coursesCourseIdPut().'
+            );
+        }
+
+        if (requestParameters['updateCourseRequest'] == null) {
+            throw new runtime.RequiredError(
+                'updateCourseRequest',
+                'Required parameter "updateCourseRequest" was null or undefined when calling coursesCourseIdPut().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/Courses/{courseId}`;
+        urlPath = urlPath.replace('{courseId}', encodeURIComponent(String(requestParameters['courseId'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateCourseRequestToJSON(requestParameters['updateCourseRequest']),
+        };
+    }
+
+    /**
+     */
+    async coursesCourseIdPutRaw(requestParameters: CoursesCourseIdPutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiResponseOfCourseDto>> {
+        const requestOptions = await this.coursesCourseIdPutRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ApiResponseOfCourseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async coursesCourseIdPut(requestParameters: CoursesCourseIdPutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfCourseDto> {
+        const response = await this.coursesCourseIdPutRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for coursesCourseIdUnpublishPost without sending the request
+     */
+    async coursesCourseIdUnpublishPostRequestOpts(requestParameters: CoursesCourseIdUnpublishPostRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['courseId'] == null) {
+            throw new runtime.RequiredError(
+                'courseId',
+                'Required parameter "courseId" was null or undefined when calling coursesCourseIdUnpublishPost().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/Courses/{courseId}/unpublish`;
+        urlPath = urlPath.replace('{courseId}', encodeURIComponent(String(requestParameters['courseId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async coursesCourseIdUnpublishPostRaw(requestParameters: CoursesCourseIdUnpublishPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiResponseOfCourseDto>> {
+        const requestOptions = await this.coursesCourseIdUnpublishPostRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ApiResponseOfCourseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async coursesCourseIdUnpublishPost(requestParameters: CoursesCourseIdUnpublishPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfCourseDto> {
+        const response = await this.coursesCourseIdUnpublishPostRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

@@ -20,6 +20,8 @@
 		assets = [],
 		assetsError = null,
 		canUploadAssets = false,
+		canMarkComplete = false,
+		lessonCompleted = false,
 		form
 	}: {
 		course: ICourseDetail;
@@ -27,7 +29,14 @@
 		assets?: ILessonAssetView[];
 		assetsError?: string | null;
 		canUploadAssets?: boolean;
-		form?: { uploadError?: string; uploadSuccess?: { fileName: string; assetId: string } } | null;
+		canMarkComplete?: boolean;
+		lessonCompleted?: boolean;
+		form?: {
+			uploadError?: string;
+			uploadSuccess?: { fileName: string; assetId: string };
+			completionError?: string;
+			completionSuccess?: boolean;
+		} | null;
 	} = $props();
 
 	const carta = new Carta({ sanitizer: sanitizeMarkdownHtml });
@@ -72,6 +81,23 @@
 					<img src={asset.url} alt="{lesson.title} - illustration" />
 				{/if}
 			{/each}
+		</section>
+	{/if}
+
+	{#if canMarkComplete}
+		<section class="flex flex-direction-column gap-0-5">
+			{#if lessonCompleted}
+				<p class="clr-accent" role="status">Lesson complete</p>
+			{:else}
+				<form method="POST" action="?/complete" use:enhance>
+					<input type="hidden" name="moduleId" value={lesson.moduleId} />
+					<Button type="submit">Mark lesson complete</Button>
+				</form>
+			{/if}
+			{#if form?.completionError}<p class="clr-error" role="status">{form.completionError}</p>{/if}
+			{#if form?.completionSuccess}<p class="clr-accent" role="status">
+					Lesson completion recorded.
+				</p>{/if}
 		</section>
 	{/if}
 

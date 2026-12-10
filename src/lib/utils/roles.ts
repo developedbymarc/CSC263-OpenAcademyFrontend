@@ -13,3 +13,6 @@ export const canManageCourses = (user: Pick<WhoAmIDto, 'role'> | null | undefine
 
 export const canEnroll = (user: Pick<WhoAmIDto, 'role'> | null | undefined) =>
 	roleOf(user) === 'student';
+
+export const canModerate = (user: Pick<WhoAmIDto, 'role'> | null | undefined) =>
+	['moderator', 'admin', 'root'].includes(roleOf(user));

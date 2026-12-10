@@ -13,13 +13,20 @@
  */
 
 import { mapValues } from '../runtime';
-import type { CourseCatalogPageDtoPage } from './CourseCatalogPageDtoPage';
+import type { AdminCountDtoCount } from './AdminCountDtoCount';
 import {
-    CourseCatalogPageDtoPageFromJSON,
-    CourseCatalogPageDtoPageFromJSONTyped,
-    CourseCatalogPageDtoPageToJSON,
-    CourseCatalogPageDtoPageToJSONTyped,
-} from './CourseCatalogPageDtoPage';
+    AdminCountDtoCountFromJSON,
+    AdminCountDtoCountFromJSONTyped,
+    AdminCountDtoCountToJSON,
+    AdminCountDtoCountToJSONTyped,
+} from './AdminCountDtoCount';
+import type { ModuleQuizDto } from './ModuleQuizDto';
+import {
+    ModuleQuizDtoFromJSON,
+    ModuleQuizDtoFromJSONTyped,
+    ModuleQuizDtoToJSON,
+    ModuleQuizDtoToJSONTyped,
+} from './ModuleQuizDto';
 
 /**
  * 
@@ -46,11 +53,15 @@ export interface ModuleDto {
     /**
      * 
      */
-    order: CourseCatalogPageDtoPage;
+    order: AdminCountDtoCount;
     /**
      * 
      */
     status: number;
+    /**
+     * 
+     */
+    quizzes: Array<ModuleQuizDto>;
 }
 
 /**
@@ -63,6 +74,7 @@ export function instanceOfModuleDto(value: object): value is ModuleDto {
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('order' in value) || value['order'] === undefined) return false;
     if (!('status' in value) || value['status'] === undefined) return false;
+    if (!('quizzes' in value) || value['quizzes'] === undefined) return false;
     return true;
 }
 
@@ -80,8 +92,9 @@ export function ModuleDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'courseId': json['courseId'],
         'title': json['title'],
         'description': json['description'],
-        'order': CourseCatalogPageDtoPageFromJSON(json['order']),
+        'order': AdminCountDtoCountFromJSON(json['order']),
         'status': json['status'],
+        'quizzes': ((json['quizzes'] as Array<any>).map(ModuleQuizDtoFromJSON)),
     };
 }
 
@@ -100,8 +113,9 @@ export function ModuleDtoToJSONTyped(value?: ModuleDto | null, ignoreDiscriminat
         'courseId': value['courseId'],
         'title': value['title'],
         'description': value['description'],
-        'order': CourseCatalogPageDtoPageToJSON(value['order']),
+        'order': AdminCountDtoCountToJSON(value['order']),
         'status': value['status'],
+        'quizzes': ((value['quizzes'] as Array<any>).map(ModuleQuizDtoToJSON)),
     };
 }
 

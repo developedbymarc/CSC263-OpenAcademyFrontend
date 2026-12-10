@@ -1,6 +1,8 @@
 <script>
+	import LinkButton from '#lib/components/Button/LinkButton.svelte';
 	import AdminAside from '#lib/pages/Dashboard/AdminAside.svelte';
 	import CommonAside from '#lib/pages/Dashboard/CommonAside.svelte';
+	import { resolve } from '$app/paths';
 
 	let { children, data } = $props();
 </script>
@@ -11,6 +13,14 @@
 
 		{#if data.isAdmin}
 			<AdminAside />
+		{:else if data.canModerate}
+			<LinkButton
+				class="button-outline button-flat"
+				href={resolve('/(private)/dashboard/moderation')}
+			>
+				<i class="fa-solid fa-shield-halved"></i>
+				Moderation
+			</LinkButton>
 		{/if}
 
 		<!-- All users no matter the role have this -->

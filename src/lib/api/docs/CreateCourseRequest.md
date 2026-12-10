@@ -8,7 +8,7 @@ Name | Type
 ------------ | -------------
 `title` | string
 `description` | string
-`categoryIds` | [Array&lt;CourseCatalogPageDtoPage&gt;](CourseCatalogPageDtoPage.md)
+`categoryIds` | [Array&lt;AdminCountDtoCount&gt;](AdminCountDtoCount.md)
 
 ## Example
 

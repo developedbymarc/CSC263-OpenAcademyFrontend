@@ -1,0 +1,112 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import Button from '#lib/components/Button/Button.svelte';
+	import Card from '#lib/components/Card/Card.svelte';
+
+	let { data, form } = $props();
+	const asNumber = (value: unknown) => Number(value);
+</script>
+
+<section class="flex flex-direction-column gap-1">
+	<h2>Content moderation</h2>
+	<p class="clr-muted">Review flagged cases, document decisions, and track escalations.</p>
+	{#if data.loadError}<p class="clr-error" role="alert">
+			Some moderation data could not be loaded: {data.loadError}
+		</p>{/if}
+	{#if form?.error}<p class="clr-error" role="status">{form.error}</p>{/if}
+	{#if form?.success}<p class="clr-accent" role="status">{form.success}</p>{/if}
+
+	<section class="flex flex-direction-column gap-0-5">
+		<h3>Flagged case alerts</h3>
+		{#each data.alerts as alert (alert.id)}
+			<Card class="flex align-items-center justify-content-space-between">
+				<div>
+					<strong>{alert.contentType ?? 'Content'} flagged</strong>
+					<p class="clr-muted">
+						Case {asNumber(alert.reportId)} · content {alert.contentId ?? 'unknown'} · {new Date(
+							alert.createdAt
+						).toLocaleString()}
+					</p>
+					<p>{alert.readAt ? 'Read' : 'Unread'}</p>
+				</div>
+				{#if !alert.readAt}
+					<form method="POST" action="?/markRead" use:enhance>
+						<input type="hidden" name="alertId" value={asNumber(alert.id)} />
+						<Button type="submit" class="button-outline button-flat">Mark read</Button>
+					</form>
+				{/if}
+			</Card>
+		{:else}
+			<p class="clr-muted">No moderation alerts.</p>
+		{/each}
+	</section>
+
+	<section class="flex flex-direction-column gap-0-5">
+		<h3>Cases</h3>
+		{#each data.reports as report (report.id)}
+			<Card class="flex flex-direction-column gap-0-5">
+				<div class="flex align-items-center justify-content-space-between">
+					<div>
+						<strong
+							>Case {asNumber(report.id)} · {report.contentType ?? 'Content'}
+							{report.contentId ?? ''}</strong
+						>
+						<p class="clr-muted">
+							Reported {new Date(report.createdAt).toLocaleString()} · reason code {asNumber(
+								report.reason
+							)}
+						</p>
+						{#if report.description}<p>{report.description}</p>{/if}
+						<p class="clr-muted">
+							{report.closedAt
+								? `Resolved ${new Date(report.closedAt).toLocaleString()}: ${report.closureNote ?? ''}`
+								: report.elevatedToId
+									? `Escalated to admin ${report.elevatedToId}`
+									: report.assignedToId
+										? `Assigned to ${report.assignedToId}`
+										: 'Unassigned'}
+						</p>
+					</div>
+				</div>
+				{#if !report.closedAt}
+					<div class="flex flex-direction-column gap-0-5">
+						{#if !data.isAdmin && !report.assignedToId}
+							<form method="POST" action="?/claim" use:enhance>
+								<input type="hidden" name="reportId" value={asNumber(report.id)} />
+								<Button type="submit" class="button-outline button-flat">Claim case</Button>
+							</form>
+						{/if}
+						<form
+							method="POST"
+							action="?/resolve"
+							use:enhance
+							class="flex flex-direction-column gap-0-5"
+						>
+							<input type="hidden" name="reportId" value={asNumber(report.id)} />
+							<label>Decision code <input name="reason" type="number" step="1" required /></label>
+							<label
+								>Decision note <textarea name="note" rows="2" required maxlength="2000"
+								></textarea></label
+							>
+							<div><Button type="submit">Document decision and resolve</Button></div>
+						</form>
+						{#if !data.isAdmin}
+							<form
+								method="POST"
+								action="?/escalate"
+								use:enhance
+								class="flex gap-0-5 align-items-center"
+							>
+								<input type="hidden" name="reportId" value={asNumber(report.id)} />
+								<label>Escalate to admin ID <input name="adminId" required /></label>
+								<Button type="submit" class="button-outline button-flat">Escalate</Button>
+							</form>
+						{/if}
+					</div>
+				{/if}
+			</Card>
+		{:else}
+			<p class="clr-muted">No flagged cases are waiting for review.</p>
+		{/each}
+	</section>
+</section>

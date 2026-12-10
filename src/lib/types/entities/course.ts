@@ -22,7 +22,7 @@ export interface ICourse extends IEntity, ITimeStamped {
     categories: ICategory[];
     modules: IModule[];
     // enrollments: Enrollment[];
-};
+}
 
 export interface IModule extends IEntity, ITimeStamped {
     courseId: string;
@@ -104,6 +104,7 @@ export interface IModuleView {
     description: string;
     order: number;
     lessons: ILessonView[];
+    quizzes: { id: string; title: string; description: string }[];
 }
 
 /** A course with its full module/lesson tree. */

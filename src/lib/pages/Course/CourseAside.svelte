@@ -2,8 +2,12 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import type { ICourseDetail } from "#lib/types/entities/course.ts";
+	import type { CourseProgressDto } from "#lib/api/models/CourseProgressDto.ts";
 
-	let { course }: { course: ICourseDetail } = $props();
+	let {
+		course,
+		progress = null
+	}: { course: ICourseDetail; progress?: CourseProgressDto | null } = $props();
 
 	const modules = $derived([...course.modules].sort((a, b) => a.order - b.order));
 	const lessonHref = (lessonId: string) =>
@@ -20,6 +24,9 @@
 			<ul class="flex flex-direction-column gap-0-25">
 				{#each [...module.lessons].sort((a, b) => a.order - b.order) as lesson (lesson.id)}
 					{@const href = lessonHref(lesson.id)}
+					{@const progressLesson = progress?.modules
+						.find((item) => item.moduleId === module.id)
+						?.lessons.find((item) => item.lessonId === lesson.id)}
 					<li>
 						<a
 							class="course-aside__lesson"
@@ -27,7 +34,11 @@
 							data-active={page.url.pathname === href}
 							aria-current={page.url.pathname === href ? "page" : undefined}
 						>
-							<i class="fa-regular fa-circle-play" aria-hidden="true"></i>
+							{#if progressLesson?.isCompleted}
+								<i class="fa-solid fa-circle-check clr-accent" aria-label="Completed"></i>
+							{:else}
+								<i class="fa-regular fa-circle-play" aria-hidden="true"></i>
+							{/if}
 							{lesson.title}
 						</a>
 					</li>

@@ -5,9 +5,13 @@
 	import StaffForm from '#lib/pages/Dashboard/StaffForm.svelte';
 
 	let { data, form: actionData } = $props();
+	const asNumber = (value: unknown) => Number(value);
 </script>
 
-{#snippet people(list: { userId: string; firstName: string; lastName: string; email: string }[], action: string)}
+{#snippet people(
+	list: { userId: string; firstName: string; lastName: string; email: string }[],
+	action: string
+)}
 	<div class="flex flex-direction-column gap-1">
 		{#each list as p (p.userId)}
 			<Card class="flex align-items-center justify-content-space-between">
@@ -27,6 +31,81 @@
 	<h2>Users</h2>
 	{#if data.loadError}<p class="clr-error">{data.loadError}</p>{/if}
 	{#if actionData?.error}<p class="clr-error">{actionData.error}</p>{/if}
+	{#if actionData?.success}<p class="clr-accent" role="status">{actionData.success}</p>{/if}
+
+	<section class="flex flex-direction-column gap-1">
+		<h3>Accounts</h3>
+		<form method="GET" class="flex align-items-center gap-0-5">
+			<label for="user-search">Search users</label>
+			<input id="user-search" type="search" name="search" value={data.search} />
+			<Button type="submit">Search</Button>
+		</form>
+		{#each data.accounts?.items ?? [] as account (account.userId)}
+			<Card class="flex flex-direction-column gap-0-5">
+				<div class="flex align-items-center justify-content-space-between">
+					<div>
+						<strong>{account.firstName} {account.lastName}</strong>
+						<p class="clr-muted">
+							{account.email} · {account.roles.join(', ')} · status {asNumber(account.status)}
+						</p>
+						<p class="clr-muted fs1">
+							{asNumber(account.ownedCourseCount)} courses · {asNumber(
+								account.activeEnrollmentCount
+							)}/{asNumber(account.enrollmentCount)} active enrollments · {asNumber(
+								account.openReportCount
+							)} open reports
+						</p>
+						{#if account.statusUpdatedReason}<p class="clr-muted fs1">
+								Status note: {account.statusUpdatedReason}
+							</p>{/if}
+					</div>
+				</div>
+				<div class="flex gap-0-5">
+					<form
+						method="POST"
+						action="?/setUserStatus"
+						use:enhance
+						class="flex align-items-center gap-0-5"
+					>
+						<input type="hidden" name="userId" value={account.userId} />
+						<label
+							>Set status code <input
+								name="status"
+								type="number"
+								step="1"
+								value={asNumber(account.status)}
+								required
+							/></label
+						>
+						<label>Reason <input name="reason" maxlength="500" /></label>
+						<Button type="submit">Update status</Button>
+					</form>
+					<form method="POST" action="?/deleteUser" use:enhance>
+						<input type="hidden" name="userId" value={account.userId} />
+						<Button type="submit" accent="error" class="button-outline button-flat"
+							>Remove account</Button
+						>
+					</form>
+				</div>
+			</Card>
+		{:else}
+			<p class="clr-muted">No matching accounts.</p>
+		{/each}
+		{#if data.accounts}
+			<div class="flex align-items-center gap-1">
+				<p class="clr-muted fs1">
+					Showing {data.accounts.items.length} of {asNumber(data.accounts.totalCount)} accounts (page
+					{data.page}).
+				</p>
+				{#if data.page > 1}
+					<a href="?search={encodeURIComponent(data.search)}&page={data.page - 1}">Previous</a>
+				{/if}
+				{#if data.page * asNumber(data.accounts.pageSize) < asNumber(data.accounts.totalCount)}
+					<a href="?search={encodeURIComponent(data.search)}&page={data.page + 1}">Next</a>
+				{/if}
+			</div>
+		{/if}
+	</section>
 
 	<h3>Moderators</h3>
 	{@render people(data.moderators, '?/deleteModerator')}

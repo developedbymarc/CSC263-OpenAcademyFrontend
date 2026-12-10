@@ -2,22 +2,36 @@ import { StaffSchema, type IStaffData } from '#lib/forms.js';
 import { superValidate, message } from 'sveltekit-superforms';
 import { error, fail } from '@sveltejs/kit';
 import { yup } from 'sveltekit-superforms/adapters';
-import { applyApiError, call } from '#lib/server/api.ts';
+import { applyApiError, call, toInt } from '#lib/server/api.ts';
 import { isAdminOrRoot, isRoot } from '#lib/utils/roles.ts';
 
-export const load = async ({ locals }) => {
+export const load = async ({ locals, url }) => {
 	if (!isAdminOrRoot(locals.user)) error(403, 'Admins only');
-	const [moderators, admins] = await Promise.all([
+	const search = url.searchParams.get('search')?.trim() ?? '';
+	const parsedPage = Number(url.searchParams.get('page') ?? 1);
+	const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+	const [moderators, admins, accounts] = await Promise.all([
 		call(() => locals.api.admin.adminModeratorsGet()),
-		isRoot(locals.user) ? call(() => locals.api.root.rootAdminsGet()) : null
+		isRoot(locals.user) ? call(() => locals.api.root.rootAdminsGet()) : null,
+		call(() =>
+			locals.api.admin.adminUsersGet({
+				search: search || undefined,
+				page: toInt(page),
+				pageSize: toInt(50)
+			})
+		)
 	]);
 	return {
 		moderators: moderators.ok ? (moderators.data.data ?? []) : [],
 		admins: admins?.ok ? (admins.data.data ?? []) : null,
+		accounts: accounts.ok ? accounts.data.data : null,
+		search,
+		page,
 		loadError:
 			[
 				moderators.ok ? null : moderators.error.message,
-				admins && !admins.ok ? admins.error.message : null
+				admins && !admins.ok ? admins.error.message : null,
+				accounts.ok ? null : accounts.error.message
 			]
 				.filter(Boolean)
 				.join(' ') || null,
@@ -71,5 +85,31 @@ export const actions = {
 	createModerator: create('Moderator', 'moderator'),
 	createAdmin: create('Admin', 'admin'),
 	deleteModerator: remove('moderator'),
-	deleteAdmin: remove('admin')
+	deleteAdmin: remove('admin'),
+	setUserStatus: async ({ request, locals }: { request: Request; locals: App.Locals }) => {
+		if (!isAdminOrRoot(locals.user)) error(403, 'Admins only');
+		const formData = await request.formData();
+		const userId = String(formData.get('userId') ?? '');
+		const statusValue = String(formData.get('status') ?? '');
+		const status = Number(statusValue);
+		const reason = String(formData.get('reason') ?? '').trim();
+		if (!userId || !statusValue || !Number.isInteger(status))
+			return fail(400, { error: 'Choose a user and a numeric status.' });
+		const result = await call(() =>
+			locals.api.admin.adminUsersUserIdStatusPatch({
+				userId,
+				updateAdminUserStatusRequest: { status, reason: reason || null }
+			})
+		);
+		return result.ok
+			? { success: 'Account status updated.' }
+			: fail(400, { error: result.error.message });
+	},
+	deleteUser: async ({ request, locals }: { request: Request; locals: App.Locals }) => {
+		if (!isAdminOrRoot(locals.user)) error(403, 'Admins only');
+		const userId = String((await request.formData()).get('userId') ?? '');
+		if (!userId) return fail(400, { error: 'Choose a user to remove.' });
+		const result = await call(() => locals.api.admin.adminUsersUserIdDelete({ userId }));
+		return result.ok ? { success: 'Account removed.' } : fail(400, { error: result.error.message });
+	}
 };

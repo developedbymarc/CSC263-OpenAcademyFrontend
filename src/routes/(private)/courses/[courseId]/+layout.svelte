@@ -5,7 +5,7 @@
 </script>
 
 <section class="course-view-container gap-2">
-	<CourseAside course={data.course} />
+	<CourseAside course={data.course} progress={data.studentProgress} />
 	<div class="course-view__content">
 		{@render children()}
 	</div>

@@ -146,7 +146,8 @@ export async function getCourse(
 							title: m.title,
 							description: m.description,
 							order: fromInt(m.order),
-							lessons: (l.data.data ?? []).map(toLesson).sort(byOrder)
+							lessons: (l.data.data ?? []).map(toLesson).sort(byOrder),
+							quizzes: m.quizzes
 						}
 					}
 				: l;

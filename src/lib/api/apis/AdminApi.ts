@@ -14,6 +14,31 @@
 
 import * as runtime from '../runtime';
 import {
+    type AdminUsersGetPageParameter,
+    AdminUsersGetPageParameterFromJSON,
+    AdminUsersGetPageParameterToJSON,
+} from '../models/AdminUsersGetPageParameter';
+import {
+    type AdminUsersGetPageSizeParameter,
+    AdminUsersGetPageSizeParameterFromJSON,
+    AdminUsersGetPageSizeParameterToJSON,
+} from '../models/AdminUsersGetPageSizeParameter';
+import {
+    type ApiResponseOfAdminPageDtoOfAdminCourseListItemDto,
+    ApiResponseOfAdminPageDtoOfAdminCourseListItemDtoFromJSON,
+    ApiResponseOfAdminPageDtoOfAdminCourseListItemDtoToJSON,
+} from '../models/ApiResponseOfAdminPageDtoOfAdminCourseListItemDto';
+import {
+    type ApiResponseOfAdminPageDtoOfAdminUserListItemDto,
+    ApiResponseOfAdminPageDtoOfAdminUserListItemDtoFromJSON,
+    ApiResponseOfAdminPageDtoOfAdminUserListItemDtoToJSON,
+} from '../models/ApiResponseOfAdminPageDtoOfAdminUserListItemDto';
+import {
+    type ApiResponseOfAdminPlatformReportDto,
+    ApiResponseOfAdminPlatformReportDtoFromJSON,
+    ApiResponseOfAdminPlatformReportDtoToJSON,
+} from '../models/ApiResponseOfAdminPlatformReportDto';
+import {
     type ApiResponseOfIEnumerableOfGetAllModeratorsDto,
     ApiResponseOfIEnumerableOfGetAllModeratorsDtoFromJSON,
     ApiResponseOfIEnumerableOfGetAllModeratorsDtoToJSON,
@@ -28,6 +53,50 @@ import {
     SignUpDtoFromJSON,
     SignUpDtoToJSON,
 } from '../models/SignUpDto';
+import {
+    type UpdateAdminCourseStatusRequest,
+    UpdateAdminCourseStatusRequestFromJSON,
+    UpdateAdminCourseStatusRequestToJSON,
+} from '../models/UpdateAdminCourseStatusRequest';
+import {
+    type UpdateAdminUserStatusRequest,
+    UpdateAdminUserStatusRequestFromJSON,
+    UpdateAdminUserStatusRequestToJSON,
+} from '../models/UpdateAdminUserStatusRequest';
+
+export interface AdminCoursesCourseIdStatusPatchRequest {
+    /**
+     * 
+     */
+    courseId: string;
+    /**
+     * 
+     */
+    updateAdminCourseStatusRequest: UpdateAdminCourseStatusRequest;
+}
+
+export interface AdminCoursesGetRequest {
+    /**
+     * 
+     */
+    search?: string;
+    /**
+     * 
+     */
+    status?: number;
+    /**
+     * 
+     */
+    instructorId?: string;
+    /**
+     * 
+     */
+    page?: AdminUsersGetPageParameter;
+    /**
+     * 
+     */
+    pageSize?: AdminUsersGetPageSizeParameter;
+}
 
 export interface AdminCreateModeratorPostRequest {
     /**
@@ -43,10 +112,170 @@ export interface AdminDeleteModeratorModeratorIdDeleteRequest {
     moderatorId: string;
 }
 
+export interface AdminReportsPlatformGetRequest {
+    /**
+     * 
+     */
+    from?: Date;
+    /**
+     * 
+     */
+    to?: Date;
+}
+
+export interface AdminUsersGetRequest {
+    /**
+     * 
+     */
+    search?: string;
+    /**
+     * 
+     */
+    status?: number;
+    /**
+     * 
+     */
+    role?: string;
+    /**
+     * 
+     */
+    page?: AdminUsersGetPageParameter;
+    /**
+     * 
+     */
+    pageSize?: AdminUsersGetPageSizeParameter;
+}
+
+export interface AdminUsersUserIdDeleteRequest {
+    /**
+     * 
+     */
+    userId: string;
+}
+
+export interface AdminUsersUserIdStatusPatchRequest {
+    /**
+     * 
+     */
+    userId: string;
+    /**
+     * 
+     */
+    updateAdminUserStatusRequest: UpdateAdminUserStatusRequest;
+}
+
 /**
  * 
  */
 export class AdminApi extends runtime.BaseAPI {
+
+    /**
+     * Creates request options for adminCoursesCourseIdStatusPatch without sending the request
+     */
+    async adminCoursesCourseIdStatusPatchRequestOpts(requestParameters: AdminCoursesCourseIdStatusPatchRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['courseId'] == null) {
+            throw new runtime.RequiredError(
+                'courseId',
+                'Required parameter "courseId" was null or undefined when calling adminCoursesCourseIdStatusPatch().'
+            );
+        }
+
+        if (requestParameters['updateAdminCourseStatusRequest'] == null) {
+            throw new runtime.RequiredError(
+                'updateAdminCourseStatusRequest',
+                'Required parameter "updateAdminCourseStatusRequest" was null or undefined when calling adminCoursesCourseIdStatusPatch().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/Admin/courses/{courseId}/status`;
+        urlPath = urlPath.replace('{courseId}', encodeURIComponent(String(requestParameters['courseId'])));
+
+        return {
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateAdminCourseStatusRequestToJSON(requestParameters['updateAdminCourseStatusRequest']),
+        };
+    }
+
+    /**
+     */
+    async adminCoursesCourseIdStatusPatchRaw(requestParameters: AdminCoursesCourseIdStatusPatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ModelApiResponse>> {
+        const requestOptions = await this.adminCoursesCourseIdStatusPatchRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ModelApiResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async adminCoursesCourseIdStatusPatch(requestParameters: AdminCoursesCourseIdStatusPatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ModelApiResponse> {
+        const response = await this.adminCoursesCourseIdStatusPatchRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for adminCoursesGet without sending the request
+     */
+    async adminCoursesGetRequestOpts(requestParameters: AdminCoursesGetRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['search'] != null) {
+            queryParameters['search'] = requestParameters['search'];
+        }
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        if (requestParameters['instructorId'] != null) {
+            queryParameters['instructorId'] = requestParameters['instructorId'];
+        }
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['pageSize'] != null) {
+            queryParameters['pageSize'] = requestParameters['pageSize'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/Admin/courses`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async adminCoursesGetRaw(requestParameters: AdminCoursesGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiResponseOfAdminPageDtoOfAdminCourseListItemDto>> {
+        const requestOptions = await this.adminCoursesGetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ApiResponseOfAdminPageDtoOfAdminCourseListItemDtoFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async adminCoursesGet(requestParameters: AdminCoursesGetRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfAdminPageDtoOfAdminCourseListItemDto> {
+        const response = await this.adminCoursesGetRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Creates request options for adminCreateModeratorPost without sending the request
@@ -90,6 +319,41 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminCreateModeratorPost(requestParameters: AdminCreateModeratorPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ModelApiResponse> {
         const response = await this.adminCreateModeratorPostRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for adminDashboardGet without sending the request
+     */
+    async adminDashboardGetRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/Admin/dashboard`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async adminDashboardGetRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiResponseOfAdminPlatformReportDto>> {
+        const requestOptions = await this.adminDashboardGetRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ApiResponseOfAdminPlatformReportDtoFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async adminDashboardGet(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfAdminPlatformReportDto> {
+        const response = await this.adminDashboardGetRaw(initOverrides);
         return await response.value();
     }
 
@@ -168,6 +432,200 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminModeratorsGet(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfIEnumerableOfGetAllModeratorsDto> {
         const response = await this.adminModeratorsGetRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for adminReportsPlatformGet without sending the request
+     */
+    async adminReportsPlatformGetRequestOpts(requestParameters: AdminReportsPlatformGetRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['from'] != null) {
+            queryParameters['from'] = runtime.serializeDateTime(requestParameters['from'] as any);
+        }
+
+        if (requestParameters['to'] != null) {
+            queryParameters['to'] = runtime.serializeDateTime(requestParameters['to'] as any);
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/Admin/reports/platform`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async adminReportsPlatformGetRaw(requestParameters: AdminReportsPlatformGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiResponseOfAdminPlatformReportDto>> {
+        const requestOptions = await this.adminReportsPlatformGetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ApiResponseOfAdminPlatformReportDtoFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async adminReportsPlatformGet(requestParameters: AdminReportsPlatformGetRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfAdminPlatformReportDto> {
+        const response = await this.adminReportsPlatformGetRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for adminUsersGet without sending the request
+     */
+    async adminUsersGetRequestOpts(requestParameters: AdminUsersGetRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['search'] != null) {
+            queryParameters['search'] = requestParameters['search'];
+        }
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        if (requestParameters['role'] != null) {
+            queryParameters['role'] = requestParameters['role'];
+        }
+
+        if (requestParameters['page'] != null) {
+            queryParameters['page'] = requestParameters['page'];
+        }
+
+        if (requestParameters['pageSize'] != null) {
+            queryParameters['pageSize'] = requestParameters['pageSize'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/Admin/users`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async adminUsersGetRaw(requestParameters: AdminUsersGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ApiResponseOfAdminPageDtoOfAdminUserListItemDto>> {
+        const requestOptions = await this.adminUsersGetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ApiResponseOfAdminPageDtoOfAdminUserListItemDtoFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async adminUsersGet(requestParameters: AdminUsersGetRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfAdminPageDtoOfAdminUserListItemDto> {
+        const response = await this.adminUsersGetRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for adminUsersUserIdDelete without sending the request
+     */
+    async adminUsersUserIdDeleteRequestOpts(requestParameters: AdminUsersUserIdDeleteRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['userId'] == null) {
+            throw new runtime.RequiredError(
+                'userId',
+                'Required parameter "userId" was null or undefined when calling adminUsersUserIdDelete().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/Admin/users/{userId}`;
+        urlPath = urlPath.replace('{userId}', encodeURIComponent(String(requestParameters['userId'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async adminUsersUserIdDeleteRaw(requestParameters: AdminUsersUserIdDeleteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ModelApiResponse>> {
+        const requestOptions = await this.adminUsersUserIdDeleteRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ModelApiResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async adminUsersUserIdDelete(requestParameters: AdminUsersUserIdDeleteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ModelApiResponse> {
+        const response = await this.adminUsersUserIdDeleteRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for adminUsersUserIdStatusPatch without sending the request
+     */
+    async adminUsersUserIdStatusPatchRequestOpts(requestParameters: AdminUsersUserIdStatusPatchRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['userId'] == null) {
+            throw new runtime.RequiredError(
+                'userId',
+                'Required parameter "userId" was null or undefined when calling adminUsersUserIdStatusPatch().'
+            );
+        }
+
+        if (requestParameters['updateAdminUserStatusRequest'] == null) {
+            throw new runtime.RequiredError(
+                'updateAdminUserStatusRequest',
+                'Required parameter "updateAdminUserStatusRequest" was null or undefined when calling adminUsersUserIdStatusPatch().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/Admin/users/{userId}/status`;
+        urlPath = urlPath.replace('{userId}', encodeURIComponent(String(requestParameters['userId'])));
+
+        return {
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateAdminUserStatusRequestToJSON(requestParameters['updateAdminUserStatusRequest']),
+        };
+    }
+
+    /**
+     */
+    async adminUsersUserIdStatusPatchRaw(requestParameters: AdminUsersUserIdStatusPatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ModelApiResponse>> {
+        const requestOptions = await this.adminUsersUserIdStatusPatchRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ModelApiResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async adminUsersUserIdStatusPatch(requestParameters: AdminUsersUserIdStatusPatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ModelApiResponse> {
+        const response = await this.adminUsersUserIdStatusPatchRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

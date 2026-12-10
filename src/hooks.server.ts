@@ -1,10 +1,10 @@
 import type { Handle } from '@sveltejs/kit/hooks';
-import { env } from '$env/dynamic/private';
+import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from '$app/env/private';
 import { call, createApi } from '#lib/server/api.ts';
 
 // Must match Jwt:CookieName and RefreshToken:CookieName on the backend.
-const ACCESS_COOKIE = env.ACCESS_COOKIE_NAME ?? 'AccessToken';
-const REFRESH_COOKIE = env.REFRESH_COOKIE_NAME ?? 'RefreshToken';
+const ACCESS_COOKIE = ACCESS_COOKIE_NAME;
+const REFRESH_COOKIE = REFRESH_COOKIE_NAME;
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const api = createApi(event);

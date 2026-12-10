@@ -13,13 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
-import type { CourseCatalogPageDtoPage } from './CourseCatalogPageDtoPage';
+import type { AdminCountDtoCount } from './AdminCountDtoCount';
 import {
-    CourseCatalogPageDtoPageFromJSON,
-    CourseCatalogPageDtoPageFromJSONTyped,
-    CourseCatalogPageDtoPageToJSON,
-    CourseCatalogPageDtoPageToJSONTyped,
-} from './CourseCatalogPageDtoPage';
+    AdminCountDtoCountFromJSON,
+    AdminCountDtoCountFromJSONTyped,
+    AdminCountDtoCountToJSON,
+    AdminCountDtoCountToJSONTyped,
+} from './AdminCountDtoCount';
 
 /**
  * 
@@ -50,7 +50,7 @@ export interface LessonDto {
     /**
      * 
      */
-    order: CourseCatalogPageDtoPage;
+    order: AdminCountDtoCount;
     /**
      * 
      */
@@ -86,7 +86,7 @@ export function LessonDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'title': json['title'],
         'description': json['description'],
         'content': json['content'],
-        'order': CourseCatalogPageDtoPageFromJSON(json['order']),
+        'order': AdminCountDtoCountFromJSON(json['order']),
         'status': json['status'],
     };
 }
@@ -107,7 +107,7 @@ export function LessonDtoToJSONTyped(value?: LessonDto | null, ignoreDiscriminat
         'title': value['title'],
         'description': value['description'],
         'content': value['content'],
-        'order': CourseCatalogPageDtoPageToJSON(value['order']),
+        'order': AdminCountDtoCountToJSON(value['order']),
         'status': value['status'],
     };
 }

@@ -10,5 +10,7 @@
 	assets={data.assets}
 	assetsError={data.assetsError}
 	canUploadAssets={data.canUploadAssets}
+	canMarkComplete={data.canMarkComplete}
+	lessonCompleted={data.lessonCompleted}
 	{form}
 />

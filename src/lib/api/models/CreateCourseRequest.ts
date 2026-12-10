@@ -13,13 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
-import type { CourseCatalogPageDtoPage } from './CourseCatalogPageDtoPage';
+import type { AdminCountDtoCount } from './AdminCountDtoCount';
 import {
-    CourseCatalogPageDtoPageFromJSON,
-    CourseCatalogPageDtoPageFromJSONTyped,
-    CourseCatalogPageDtoPageToJSON,
-    CourseCatalogPageDtoPageToJSONTyped,
-} from './CourseCatalogPageDtoPage';
+    AdminCountDtoCountFromJSON,
+    AdminCountDtoCountFromJSONTyped,
+    AdminCountDtoCountToJSON,
+    AdminCountDtoCountToJSONTyped,
+} from './AdminCountDtoCount';
 
 /**
  * 
@@ -38,7 +38,7 @@ export interface CreateCourseRequest {
     /**
      * 
      */
-    categoryIds?: Array<CourseCatalogPageDtoPage> | null;
+    categoryIds?: Array<AdminCountDtoCount> | null;
 }
 
 /**
@@ -62,7 +62,7 @@ export function CreateCourseRequestFromJSONTyped(json: any, ignoreDiscriminator:
         
         'title': json['title'],
         'description': json['description'],
-        'categoryIds': json['categoryIds'] === undefined ? undefined : json['categoryIds'] === null ? null : ((json['categoryIds'] as Array<any>).map(CourseCatalogPageDtoPageFromJSON)),
+        'categoryIds': json['categoryIds'] === undefined ? undefined : json['categoryIds'] === null ? null : ((json['categoryIds'] as Array<any>).map(AdminCountDtoCountFromJSON)),
     };
 }
 
@@ -79,7 +79,7 @@ export function CreateCourseRequestToJSONTyped(value?: CreateCourseRequest | nul
         
         'title': value['title'],
         'description': value['description'],
-        'categoryIds': value['categoryIds'] == null ? undefined : ((value['categoryIds'] as Array<any>).map(CourseCatalogPageDtoPageToJSON)),
+        'categoryIds': value['categoryIds'] == null ? undefined : ((value['categoryIds'] as Array<any>).map(AdminCountDtoCountToJSON)),
     };
 }
 

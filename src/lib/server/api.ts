@@ -6,14 +6,19 @@ import {
 	AuthApi,
 	BaseAPI,
 	Configuration,
+	CourseProgressApi,
 	CoursesApi,
 	LessonApi,
 	LessonAssetsApi,
 	MeApi,
+	ModerationApi,
 	ModuleApi,
+	QuizApi,
+	QuizAttemptsApi,
+	ReportsApi,
 	ResponseError,
 	RootApi,
-	type CourseCatalogPageDtoPage,
+	type AdminUsersGetPageParameter,
 	type Middleware
 } from '#lib/api/index.ts';
 import { ApiResponseOfLessonAssetDtoFromJSON } from '#lib/api/models/ApiResponseOfLessonAssetDto.ts';
@@ -29,7 +34,7 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
  * The generator emits an empty interface (`CourseCatalogPageDtoPage`, `{}`) for every int/long in the OpenAPI document
  * (order, page, pageSize, totalCount, ids, sizeBytes, ...). At runtime these are plain JSON numbers.
  */
-export type ApiInt = CourseCatalogPageDtoPage;
+export type ApiInt = AdminUsersGetPageParameter;
 /** number -> generated `{}` int type (for request bodies / query params). */
 export const toInt = (x: number) => x as unknown as ApiInt;
 /** generated `{}` int type -> number (for response values). */
@@ -251,6 +256,11 @@ export function createApi(
 		lessons: new LessonApi(config),
 		assets: new LessonAssetsApi(config),
 		admin: new AdminApi(config),
+		moderation: new ModerationApi(config),
+		quizzes: new QuizApi(config),
+		quizAttempts: new QuizAttemptsApi(config),
+		progress: new CourseProgressApi(config),
+		reports: new ReportsApi(config),
 		root: new RootApi(config),
 		/** PUT /Me/avatar as multipart (the generated client sends no file). */
 		uploadAvatar: (file: File) => {

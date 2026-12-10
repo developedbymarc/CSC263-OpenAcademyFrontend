@@ -13,13 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
-import type { CourseCatalogPageDtoPage } from './CourseCatalogPageDtoPage';
+import type { AdminCountDtoCount } from './AdminCountDtoCount';
 import {
-    CourseCatalogPageDtoPageFromJSON,
-    CourseCatalogPageDtoPageFromJSONTyped,
-    CourseCatalogPageDtoPageToJSON,
-    CourseCatalogPageDtoPageToJSONTyped,
-} from './CourseCatalogPageDtoPage';
+    AdminCountDtoCountFromJSON,
+    AdminCountDtoCountFromJSONTyped,
+    AdminCountDtoCountToJSON,
+    AdminCountDtoCountToJSONTyped,
+} from './AdminCountDtoCount';
 
 /**
  * 
@@ -30,7 +30,7 @@ export interface CourseCategoryDto {
     /**
      * 
      */
-    id: CourseCatalogPageDtoPage;
+    id: AdminCountDtoCount;
     /**
      * 
      */
@@ -61,7 +61,7 @@ export function CourseCategoryDtoFromJSONTyped(json: any, ignoreDiscriminator: b
     }
     return {
         
-        'id': CourseCatalogPageDtoPageFromJSON(json['id']),
+        'id': AdminCountDtoCountFromJSON(json['id']),
         'name': json['name'],
         'slug': json['slug'],
     };
@@ -78,7 +78,7 @@ export function CourseCategoryDtoToJSONTyped(value?: CourseCategoryDto | null, i
 
     return {
         
-        'id': CourseCatalogPageDtoPageToJSON(value['id']),
+        'id': AdminCountDtoCountToJSON(value['id']),
         'name': value['name'],
         'slug': value['slug'],
     };

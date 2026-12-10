@@ -9,7 +9,7 @@ Name | Type
 `title` | string
 `description` | string
 `content` | string
-`order` | [CourseCatalogPageDtoPage](CourseCatalogPageDtoPage.md)
+`order` | [AdminCountDtoCount](AdminCountDtoCount.md)
 
 ## Example
 

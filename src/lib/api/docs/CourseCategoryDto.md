@@ -6,7 +6,7 @@
 
 Name | Type
 ------------ | -------------
-`id` | [CourseCatalogPageDtoPage](CourseCatalogPageDtoPage.md)
+`id` | [AdminCountDtoCount](AdminCountDtoCount.md)
 `name` | string
 `slug` | string
 
