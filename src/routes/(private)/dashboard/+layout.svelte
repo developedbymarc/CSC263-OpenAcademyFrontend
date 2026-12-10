@@ -2,6 +2,7 @@
 	import LinkButton from '#lib/components/Button/LinkButton.svelte';
 	import AdminAside from '#lib/pages/Dashboard/AdminAside.svelte';
 	import CommonAside from '#lib/pages/Dashboard/CommonAside.svelte';
+	import RootAside from '#lib/pages/Dashboard/RootAside.svelte';
 	import { resolve } from '$app/paths';
 
 	let { children, data } = $props();
@@ -13,6 +14,8 @@
 
 		{#if data.isAdmin}
 			<AdminAside />
+		{:else if data.isRoot}
+			<RootAside />
 		{:else if data.canModerate}
 			<LinkButton
 				class="button-outline button-flat"

@@ -14,6 +14,17 @@
 		reportFrom={data.reportFrom}
 		reportTo={data.reportTo}
 	/>
+{:else if data.isRoot}
+	<section class="flex flex-direction-column gap-1">
+		<h2>Welcome{data.firstName ? `, ${data.firstName}` : ''}</h2>
+		<p>Root administration</p>
+		{#if data.adminLoadError}
+			<p class="clr-error" role="alert">Could not load administrators: {data.adminLoadError}</p>
+		{:else}
+			<p>{data.adminCount} administrator accounts</p>
+		{/if}
+		<LinkButton href={resolve('/(private)/dashboard/admins')}>Manage admins</LinkButton>
+	</section>
 {:else}
 	<section class="flex flex-direction-column gap-1">
 		<h2>Welcome{data.firstName ? `, ${data.firstName}` : ''}</h2>

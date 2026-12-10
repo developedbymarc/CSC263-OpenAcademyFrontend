@@ -77,7 +77,8 @@
 							</p>{/if}
 					</div>
 				</div>
-				{#if account.userId === data.currentUserId || account.roles.some((role) => ['Admin', 'Root'].includes(role))}
+				{#if account.userId === data.currentUserId ||
+				account.roles.some((role: string) => ['Admin', 'Root'].includes(role))}
 					<p class="clr-muted">This account cannot be changed here.</p>
 				{:else}
 				<div class="flex gap-0-5">
@@ -139,10 +140,4 @@
 	<h3>Moderators</h3>
 	{@render people(data.moderators, '?/deleteModerator')}
 	<StaffForm data={data.moderatorForm} action="?/createModerator" title="Create moderator" />
-
-	{#if data.admins}
-		<h3>Admins</h3>
-		{@render people(data.admins, '?/deleteAdmin')}
-		<StaffForm data={data.adminForm} action="?/createAdmin" title="Create admin" />
-	{/if}
 </div>
