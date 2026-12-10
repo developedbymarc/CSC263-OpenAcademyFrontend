@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
+	import TextInput from '#lib/components/Inputs/TextInput.svelte';
 	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, form } = $props();
@@ -128,7 +129,12 @@
 								class="flex gap-0-5 align-items-center"
 							>
 								<input type="hidden" name="reportId" value={asNumber(report.id)} />
-								<label>Escalate to admin ID <input name="adminId" required /></label>
+								<TextInput
+									label="Escalate to admin ID"
+									name="adminId"
+									type="text"
+									required
+								/>
 								<Button
 									type="submit"
 									loading={pendingAction === `escalate-${report.id}`}

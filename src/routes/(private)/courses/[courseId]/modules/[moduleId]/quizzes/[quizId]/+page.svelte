@@ -3,6 +3,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import LinkButton from '#lib/components/Button/LinkButton.svelte';
+	import RadioInput from '#lib/components/Inputs/RadioInput.svelte';
 	import type { QuizAnswerResultDto } from '#lib/api/models/QuizAnswerResultDto.ts';
 	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
@@ -42,10 +43,12 @@
 				<fieldset class="flex flex-direction-column gap-0-5">
 					<legend>{question.text}</legend>
 					{#each question.options as option (option.id)}
-						<label class="flex gap-0-5 align-items-center">
-							<input type="radio" name="answer_{question.id}" value={option.id} required />
-							{option.text}
-						</label>
+						<RadioInput
+							label={option.text}
+							name="answer_{question.id}"
+							value={option.id}
+							required
+						/>
 					{/each}
 					{#if form?.attempt}
 						{@const answer = form.attempt.answers.find(

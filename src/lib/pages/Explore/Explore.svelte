@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -31,6 +32,20 @@
 	});
 
 	const courses = $derived(data.catalog.items);
+	afterNavigate(() => {
+		searchPending = false;
+	});
+
+	const handleSearchSubmit = (event: SubmitEvent) => {
+		const form = event.currentTarget;
+		if (!(form instanceof HTMLFormElement)) return;
+
+		const params = new URLSearchParams();
+		for (const [key, value] of new FormData(form)) params.append(key, String(value));
+		const target = new URL(form.action);
+		target.search = params.toString();
+		searchPending = target.href !== window.location.href;
+	};
 
 	// Categories found in the current results, offered as one-click filters.
 	const categoryHints = $derived([
@@ -59,7 +74,7 @@
 	method="GET"
 	action={resolve('/explore')}
 	data-sveltekit-keepfocus
-	onsubmit={() => (searchPending = true)}
+	onsubmit={handleSearchSubmit}
 ></form>
 
 <ExploreHead bind:title formId={FORM_ID} pending={searchPending} />

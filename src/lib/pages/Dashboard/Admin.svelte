@@ -2,6 +2,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import LinkButton from '#lib/components/Button/LinkButton.svelte';
+	import TextInput from '#lib/components/Inputs/TextInput.svelte';
 	import type { AdminPlatformReportDto } from '#lib/api/models/AdminPlatformReportDto.ts';
 	import { resolve } from '$app/paths';
 
@@ -37,8 +38,8 @@
 		</div>
 	</header>
 	<form method="GET" class="flex align-items-center gap-0-5" onsubmit={() => (reportPending = true)}>
-		<label>From <input type="date" name="from" value={reportFrom} required /></label>
-		<label>To <input type="date" name="to" value={reportTo} required /></label>
+		<TextInput label="From" type="date" name="from" value={reportFrom} required />
+		<TextInput label="To" type="date" name="to" value={reportTo} required />
 		<Button type="submit" loading={reportPending}>Update report</Button>
 	</form>
 

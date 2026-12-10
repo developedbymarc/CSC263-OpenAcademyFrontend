@@ -2,6 +2,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import SelectInput from '#lib/components/Inputs/SelectInput.svelte';
+	import TextInput from '#lib/components/Inputs/TextInput.svelte';
 	import StaffForm from '#lib/pages/Dashboard/StaffForm.svelte';
 	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
@@ -53,8 +54,7 @@
 	<section class="flex flex-direction-column gap-1">
 		<h3>Accounts</h3>
 		<form method="GET" class="flex align-items-center gap-0-5" onsubmit={() => (searchPending = true)}>
-			<label for="user-search">Search users</label>
-			<input id="user-search" type="search" name="search" value={data.search} />
+			<TextInput label="Search users" type="search" name="search" value={data.search} />
 			<Button type="submit" loading={searchPending}>Search</Button>
 		</form>
 		{#each data.accounts?.items ?? [] as account (account.userId)}
@@ -96,7 +96,7 @@
 							value={account.status}
 							options={userStatuses}
 						/>
-						<label>Reason <input name="reason" maxlength="500" /></label>
+						<TextInput label="Reason" name="reason" type="text" maxlength={500} />
 						<Button type="submit" loading={pendingAction === `status-${account.userId}`}>Update status</Button>
 					</form>
 					<form

@@ -2,6 +2,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import SelectInput from '#lib/components/Inputs/SelectInput.svelte';
+	import TextInput from '#lib/components/Inputs/TextInput.svelte';
 	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, form } = $props();
@@ -17,8 +18,7 @@
 <section class="flex flex-direction-column gap-1">
 	<h2>Course management</h2>
 	<form method="GET" class="flex gap-0-5" onsubmit={() => (searchPending = true)}>
-		<label for="course-search">Search courses</label>
-		<input id="course-search" type="search" name="search" value={data.search} />
+		<TextInput label="Search courses" type="search" name="search" value={data.search} />
 		<Button type="submit" loading={searchPending}>Search</Button>
 	</form>
 	{#if data.loadError}<p class="clr-error" role="alert">
@@ -57,7 +57,7 @@
 					value={course.status}
 					options={courseStatuses}
 				/>
-				<label>Reason <input name="reason" maxlength="500" /></label>
+				<TextInput label="Reason" name="reason" type="text" maxlength={500} />
 				<Button type="submit" loading={statusUpdatePending === course.courseId}>Update status</Button>
 			</form>
 		</Card>

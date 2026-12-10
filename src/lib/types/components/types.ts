@@ -16,7 +16,10 @@ export type LinkButtonProps = ButtonOnlyProps & HTMLAnchorAttributes;
 
 type InputOnlyProps = { label: string, errors?: string[], hideLabel?: boolean }
 
-type TextInputOnlyProps = { type: "text" | "password" | "email", isTextArea?: boolean } & InputOnlyProps;
+type TextInputOnlyProps = {
+    type: "text" | "password" | "email" | "search" | "date";
+    isTextArea?: boolean;
+} & InputOnlyProps;
 export type TextInputProps = TextInputOnlyProps & HTMLInputAttributes;
 
 export type NumberInputProps = Omit<HTMLInputAttributes, "type" | "value"> &
