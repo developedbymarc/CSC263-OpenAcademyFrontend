@@ -22,7 +22,7 @@
 )}
 	<div class="flex flex-direction-column gap-1">
 		{#each list as p (p.userId)}
-			<Card class="flex align-items-center justify-content-space-between">
+			<Card class="dashboard-person-row">
 				<p>{p.firstName} {p.lastName} <span class="clr-muted">· {p.email}</span></p>
 				<form
 					method="POST"
@@ -53,12 +53,16 @@
 
 	<section class="flex flex-direction-column gap-1">
 		<h3>Accounts</h3>
-		<form method="GET" class="flex align-items-center gap-0-5" onsubmit={() => (searchPending = true)}>
+		<form
+			method="GET"
+			class="dashboard-filter-form"
+			onsubmit={() => (searchPending = true)}
+		>
 			<TextInput label="Search users" type="search" name="search" value={data.search} />
 			<Button type="submit" loading={searchPending}>Search</Button>
 		</form>
 		{#each data.accounts?.items ?? [] as account (account.userId)}
-			<Card class="flex flex-direction-column gap-0-5">
+			<Card class="flex flex-direction-column gap-0-5 dashboard-account-card">
 				<div class="flex align-items-center justify-content-space-between">
 					<div>
 						<strong>{account.firstName} {account.lastName}</strong>
@@ -81,13 +85,13 @@
 				account.roles.some((role: string) => ['Admin', 'Root'].includes(role))}
 					<p class="clr-muted">This account cannot be changed here.</p>
 				{:else}
-				<div class="flex gap-0-5">
+				<div class="dashboard-account-actions">
 					<form
 						method="POST"
 						action="?/setUserStatus"
 						use:enhanceWithPending={(pending) =>
 							(pendingAction = pending ? `status-${account.userId}` : null)}
-						class="flex align-items-center gap-0-5"
+						class="dashboard-account-status-form"
 					>
 						<input type="hidden" name="userId" value={account.userId} />
 						<SelectInput
@@ -96,6 +100,7 @@
 							name="status"
 							value={account.status}
 							options={userStatuses}
+							containerClass="flex-direction-column"
 						/>
 						<TextInput label="Reason" name="reason" type="text" maxlength={500} />
 						<Button type="submit" loading={pendingAction === `status-${account.userId}`}>Update status</Button>
@@ -103,6 +108,7 @@
 					<form
 						method="POST"
 						action="?/deleteUser"
+						class="dashboard-delete-form"
 						use:enhanceWithPending={(pending) =>
 							(pendingAction = pending ? `delete-${account.userId}` : null)}
 					>

@@ -27,17 +27,21 @@
 </script>
 
 <section class="flex flex-direction-column gap-1">
-	<header class="flex align-items-center justify-content-space-between">
+	<header class="dashboard-page-header">
 		<div>
 			<h2>Platform overview</h2>
 			<p class="clr-muted">Platform activity and usage report.</p>
 		</div>
-		<div class="flex gap-0-5">
+		<div class="flex flex-wrap gap-0-5">
 			<LinkButton href={resolve('/(private)/dashboard/users')}>Manage users</LinkButton>
 			<LinkButton href={resolve('/(private)/dashboard/courses')}>Manage courses</LinkButton>
 		</div>
 	</header>
-	<form method="GET" class="flex align-items-center gap-0-5" onsubmit={() => (reportPending = true)}>
+	<form
+		method="GET"
+		class="dashboard-report-form"
+		onsubmit={() => (reportPending = true)}
+	>
 		<TextInput label="From" type="date" name="from" value={reportFrom} required />
 		<TextInput label="To" type="date" name="to" value={reportTo} required />
 		<Button type="submit" loading={reportPending}>Update report</Button>
@@ -93,7 +97,7 @@
 				>
 			</div>
 			{#each report.recentActivity as activity, index (`${activity.timestamp}-${index}`)}
-				<Card class="flex align-items-center justify-content-space-between">
+				<Card class="dashboard-activity-row">
 					<div>
 						<strong>{activity.action}</strong>
 						<p class="clr-muted">{activity.targetType} · {activity.actorEmail ?? 'System'}</p>

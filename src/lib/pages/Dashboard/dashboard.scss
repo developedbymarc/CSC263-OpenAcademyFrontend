@@ -1,0 +1,117 @@
+.dashboard__content {
+	min-width: 0;
+}
+
+.dashboard__content .inpt-container {
+	min-width: 0;
+}
+
+.dashboard-page-header,
+.dashboard-activity-row,
+.dashboard-person-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.dashboard-activity-row > div,
+.dashboard-person-row > p,
+.dashboard-account-card > div:first-child {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.dashboard-filter-form,
+.dashboard-report-form,
+.dashboard-course-status-form,
+.dashboard-account-actions,
+.dashboard-account-status-form,
+.dashboard-escalation-form {
+	display: grid;
+	align-items: end;
+	gap: 0.75rem;
+	min-width: 0;
+}
+
+.dashboard-filter-form {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.dashboard-report-form {
+	grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
+.dashboard-course-status-form,
+.dashboard-account-status-form {
+	grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
+.dashboard-account-actions {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.dashboard-escalation-form {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.dashboard-course-status-form .inpt-container,
+.dashboard-account-status-form .inpt-container {
+	flex-direction: column;
+	width: 100%;
+}
+
+.dashboard-course-status-form select,
+.dashboard-account-status-form select,
+.dashboard-decision select,
+.dashboard-decision-note textarea {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+}
+
+.dashboard-decision-note {
+	display: flex;
+	flex-direction: column;
+	gap: var(--inptGap);
+}
+
+.dashboard-decision-note label {
+	font-size: var(--fsInptLabel);
+	font-weight: bold;
+}
+
+.dashboard-staff-names {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+}
+
+.dashboard__content .button {
+	max-width: 100%;
+	white-space: normal;
+}
+
+@media (max-width: 48rem) {
+	.dashboard-filter-form,
+	.dashboard-report-form,
+	.dashboard-course-status-form,
+	.dashboard-account-actions,
+	.dashboard-account-status-form,
+	.dashboard-escalation-form {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dashboard-staff-names {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dashboard-filter-form .button,
+	.dashboard-report-form .button,
+	.dashboard-course-status-form .button,
+	.dashboard-account-status-form .button,
+	.dashboard-escalation-form .button {
+		width: 100%;
+	}
+}

@@ -17,7 +17,7 @@
 
 <section class="flex flex-direction-column gap-1">
 	<h2>Course management</h2>
-	<form method="GET" class="flex gap-0-5" onsubmit={() => (searchPending = true)}>
+	<form method="GET" class="dashboard-filter-form" onsubmit={() => (searchPending = true)}>
 		<TextInput label="Search courses" type="search" name="search" value={data.search} />
 		<Button type="submit" loading={searchPending}>Search</Button>
 	</form>
@@ -47,7 +47,7 @@
 				action="?/setStatus"
 				use:enhanceWithPending={(pending) =>
 					(statusUpdatePending = pending ? course.courseId : null)}
-				class="flex align-items-center gap-0-5"
+				class="dashboard-course-status-form"
 			>
 				<input type="hidden" name="courseId" value={course.courseId} />
 				<SelectInput
@@ -56,6 +56,7 @@
 					name="status"
 					value={course.status}
 					options={courseStatuses}
+					containerClass="flex-direction-column"
 				/>
 				<TextInput label="Reason" name="reason" type="text" maxlength={500} />
 				<Button type="submit" loading={statusUpdatePending === course.courseId}>Update status</Button>

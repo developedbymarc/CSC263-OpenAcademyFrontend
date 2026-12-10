@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
+	import TextAreaInput from '#lib/components/Inputs/TextAreaInput.svelte';
 	import TextInput from '#lib/components/Inputs/TextInput.svelte';
 	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
@@ -24,7 +25,7 @@
 	<section class="flex flex-direction-column gap-0-5">
 		<h3>Flagged case alerts</h3>
 		{#each data.alerts as alert (alert.id)}
-			<Card class="flex align-items-center justify-content-space-between">
+			<Card class="dashboard-activity-row">
 				<div>
 					<strong>{alert.contentType ?? 'Content'} flagged</strong>
 					<p class="clr-muted">
@@ -99,10 +100,10 @@
 							method="POST"
 							action="?/resolve"
 							use:enhanceWithPending={pendingFor(`resolve-${report.id}`)}
-							class="flex flex-direction-column gap-0-5"
+							class="dashboard-decision-form flex flex-direction-column gap-0-5"
 						>
 							<input type="hidden" name="reportId" value={asNumber(report.id)} />
-							<div class="inpt-container flex flex-direction-column">
+							<div class="dashboard-decision inpt-container flex flex-direction-column">
 								<label for="decision-{report.id}">Decision</label>
 								<select id="decision-{report.id}" name="reason" required>
 									<option value="" disabled selected>Select a decision</option>
@@ -111,14 +112,13 @@
 									<option value="Other">Other</option>
 								</select>
 							</div>
-							<label
-								>Decision note <textarea
-									name="note"
-									rows="2"
-									required={data.isAdmin}
-									maxlength="2000"
-								></textarea></label
-							>
+							<TextAreaInput
+								label="Decision note"
+								name="note"
+								rows={2}
+								required={data.isAdmin}
+								maxlength={2000}
+							/>
 							<div><Button type="submit" loading={pendingAction === `resolve-${report.id}`}>Document decision and resolve</Button></div>
 						</form>
 						{#if !data.isAdmin}
@@ -126,7 +126,7 @@
 								method="POST"
 								action="?/escalate"
 								use:enhanceWithPending={pendingFor(`escalate-${report.id}`)}
-								class="flex gap-0-5 align-items-center"
+								class="dashboard-escalation-form"
 							>
 								<input type="hidden" name="reportId" value={asNumber(report.id)} />
 								<TextInput

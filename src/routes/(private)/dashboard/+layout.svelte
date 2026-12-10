@@ -1,4 +1,5 @@
 <script>
+	import '#lib/pages/Dashboard/dashboard.scss';
 	import LinkButton from '#lib/components/Button/LinkButton.svelte';
 	import AdminAside from '#lib/pages/Dashboard/AdminAside.svelte';
 	import CommonAside from '#lib/pages/Dashboard/CommonAside.svelte';
@@ -38,7 +39,8 @@
 	@container main (min-width: 120ch) {
 		.dashboard-container {
 			display: grid;
-			grid-template-columns: var(--dashboardGridColumns);
+			grid-template-columns: minmax(12rem, 18%) minmax(0, 1fr);
+			align-items: start;
 		}
 	}
 </style>

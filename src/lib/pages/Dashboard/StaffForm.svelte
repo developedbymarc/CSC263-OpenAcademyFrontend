@@ -15,10 +15,10 @@
 	});
 </script>
 
-<form method="POST" {action} use:enhance class="flex flex-direction-column gap-1">
+<form method="POST" {action} use:enhance class="dashboard-staff-form flex flex-direction-column gap-1">
 	<h3>{title}</h3>
 	<TextInput {...$constraints.username} bind:value={$form.username} errors={$errors.username} label="Username" type="text" name="username" />
-	<div class="flex gap-1">
+	<div class="dashboard-staff-names">
 		<TextInput {...$constraints.firstName} bind:value={$form.firstName} errors={$errors.firstName} label="First Name" type="text" name="firstName" />
 		<TextInput {...$constraints.lastName} bind:value={$form.lastName} errors={$errors.lastName} label="Last Name" type="text" name="lastName" />
 	</div>
