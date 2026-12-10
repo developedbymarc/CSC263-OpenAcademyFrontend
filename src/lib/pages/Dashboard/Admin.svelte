@@ -17,6 +17,12 @@
 		reportTo: string;
 	} = $props();
 	const asNumber = (value: unknown) => Number(value);
+	let reportPending = $state(false);
+	$effect(() => {
+		if (report !== null || reportError !== null || reportFrom || reportTo) {
+			reportPending = false;
+		}
+	});
 </script>
 
 <section class="flex flex-direction-column gap-1">
@@ -30,10 +36,10 @@
 			<LinkButton href={resolve('/(private)/dashboard/courses')}>Manage courses</LinkButton>
 		</div>
 	</header>
-	<form method="GET" class="flex align-items-center gap-0-5">
+	<form method="GET" class="flex align-items-center gap-0-5" onsubmit={() => (reportPending = true)}>
 		<label>From <input type="date" name="from" value={reportFrom} required /></label>
 		<label>To <input type="date" name="to" value={reportTo} required /></label>
-		<Button type="submit">Update report</Button>
+		<Button type="submit" loading={reportPending}>Update report</Button>
 	</form>
 
 	{#if reportError}

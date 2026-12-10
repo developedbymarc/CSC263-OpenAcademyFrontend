@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance as kitEnhance } from '$app/forms';
 	import Button from '#lib/components/Button/Button.svelte';
 	import TextAreaInput from '#lib/components/Inputs/TextAreaInput.svelte';
 	import TextInput from '#lib/components/Inputs/TextInput.svelte';
@@ -12,9 +11,10 @@
 	import Card from '#lib/components/Card/Card.svelte';
 	import Logo from '#lib/components/Logo/Logo.svelte';
 	import FormMessage from '#lib/components/FormMessage/FormMessage.svelte';
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, actionData } = $props();
-	const { form, constraints, errors, enhance, reset, message, delayed } = superForm<
+	const { form, constraints, errors, enhance, reset, message, submitting } = superForm<
 		ICourseData,
 		string
 	>(
@@ -27,6 +27,7 @@
 	);
 	const thumbnailFiles = fileProxy(form, 'thumbnail');
 	let thumbnailPreview = $state('');
+	let thumbnailUploadPending = $state(false);
 
 	$effect(() => {
 		const file = $form.thumbnail;
@@ -102,7 +103,7 @@
 	</div>
 	<div class="flex flex-direction-column gap-{$form.modules.length > 0 ? 2 : 1}">
 		<h2>Modules</h2>
-		{#each $form.modules as module, moduleIdx (module)}
+		{#each $form.modules as _module, moduleIdx (moduleIdx)}
 			<Card class="card-medium">
 				<ModuleForm {form} {errors} {constraints} idx={moduleIdx} />
 			</Card>
@@ -112,7 +113,7 @@
 
 	<FormMessage message={$message} />
 	<div class="flex gap-1 margin-block-start-2 justify-content-space-between">
-		<Button type="submit" disabled={$delayed}>Submit Course</Button>
+		<Button type="submit" loading={$submitting}>Submit Course</Button>
 		<div class="flex align-items-center gap-1">
 			<!-- The API has no draft/publish switch yet: new courses are created with the backend's default status. -->
 			<Button onclick={() => reset()} type="button" accent="error">Reset</Button>
@@ -132,7 +133,7 @@
 				method="POST"
 				action="?/uploadThumbnail"
 				enctype="multipart/form-data"
-				use:kitEnhance
+				use:enhanceWithPending={(pending) => (thumbnailUploadPending = pending)}
 				class="flex flex-direction-column gap-1"
 			>
 				<input type="hidden" name="courseId" value={actionData.thumbnailCourseId} />
@@ -143,7 +144,7 @@
 					required
 				/>
 				<p class="clr-muted fs1">JPEG, PNG, or WebP; maximum size 5 MB.</p>
-				<div><Button type="submit">Upload thumbnail</Button></div>
+				<div><Button type="submit" loading={thumbnailUploadPending}>Upload thumbnail</Button></div>
 			</form>
 		{/if}
 	</section>

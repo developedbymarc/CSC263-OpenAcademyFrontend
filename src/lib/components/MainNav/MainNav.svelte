@@ -8,6 +8,7 @@
 	import { canManageCourses } from '#lib/utils/roles.ts';
 
 	let { user = null }: { user?: WhoAmIDto | null } = $props();
+	let logoutPending = $state(false);
 </script>
 
 <nav class="main-nav flex gap-2 align-items-center">
@@ -36,8 +37,8 @@
 
 		{#if user}
 			<span class="clr-muted">{user.firstName} {user.lastName}</span>
-			<form method="POST" action="/auth/logout">
-				<Button type="submit" class="button-outline button-flat">Log out</Button>
+			<form method="POST" action="/auth/logout" onsubmit={() => (logoutPending = true)}>
+				<Button type="submit" loading={logoutPending} class="button-outline button-flat">Log out</Button>
 			</form>
 		{:else}
 			<LinkButton href={resolve('/auth/login')} class="button-outline button-flat"

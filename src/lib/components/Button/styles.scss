@@ -15,6 +15,13 @@ a.button {
     font-size: var(--fsButton);
     border: var(--globBorderThickness) solid var(--accent);
 
+    &:has(.button-spinner) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--btnIconGap);
+    }
+
     &:has(i) { display: flex; align-items: center; gap: var(--btnIconGap) }
 
     &[data-accent="error"] {
@@ -29,6 +36,23 @@ a.button {
         background-color: var(--mActiveClr);
         border-color: var(--mActiveClr);
     }
+}
+
+.button-spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: button-spin 0.7s linear infinite;
+}
+
+@keyframes button-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button-spinner { animation-duration: 1.5s; }
 }
 
 .button:is(.button-outline) {

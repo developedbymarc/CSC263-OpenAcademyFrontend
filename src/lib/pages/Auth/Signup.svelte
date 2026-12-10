@@ -12,7 +12,7 @@
 	import { EUserRole } from "#lib/types/entities/user.ts";
 
     let { data } = $props();
-    const { form, constraints, errors, enhance, message, delayed } = superForm<ISignUpData, string>(untrack(() => data.form), {
+    const { form, constraints, errors, enhance, message, submitting } = superForm<ISignUpData, string>(untrack(() => data.form), {
       validators: yupClient(SignUpSchema),
       validationMethod: 'oninput'
     });
@@ -104,7 +104,7 @@
         </div>
         <FormMessage message={$message} />
         <div class="flex flex-direction-column gap-1">
-            <Button type="submit" disabled={$delayed}>Register</Button>
+            <Button type="submit" loading={$submitting}>Register</Button>
             <p class="text-center">
                 Already have an account?
                 <a href="{resolve('auth/login')}" data-active="true">Log in</a>

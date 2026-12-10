@@ -1,10 +1,14 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, form } = $props();
+	let pendingAction = $state<string | null>(null);
 	const asNumber = (value: unknown) => Number(value);
+	const pendingFor = (action: string) => (pending: boolean) => {
+		pendingAction = pending ? action : null;
+	};
 </script>
 
 <section class="flex flex-direction-column gap-1">
@@ -30,9 +34,17 @@
 					<p>{alert.readAt ? 'Read' : 'Unread'}</p>
 				</div>
 				{#if !alert.readAt}
-					<form method="POST" action="?/markRead" use:enhance>
+					<form
+						method="POST"
+						action="?/markRead"
+						use:enhanceWithPending={pendingFor(`read-${alert.id}`)}
+					>
 						<input type="hidden" name="alertId" value={asNumber(alert.id)} />
-						<Button type="submit" class="button-outline button-flat">Mark read</Button>
+						<Button
+							type="submit"
+							loading={pendingAction === `read-${alert.id}`}
+							class="button-outline button-flat"
+						>Mark read</Button>
 					</form>
 				{/if}
 			</Card>
@@ -71,15 +83,23 @@
 				{#if !report.closedAt}
 					<div class="flex flex-direction-column gap-0-5">
 						{#if !data.isAdmin && !report.assignedToId}
-							<form method="POST" action="?/claim" use:enhance>
+							<form
+								method="POST"
+								action="?/claim"
+								use:enhanceWithPending={pendingFor(`claim-${report.id}`)}
+							>
 								<input type="hidden" name="reportId" value={asNumber(report.id)} />
-								<Button type="submit" class="button-outline button-flat">Claim case</Button>
+								<Button
+									type="submit"
+									loading={pendingAction === `claim-${report.id}`}
+									class="button-outline button-flat"
+								>Claim case</Button>
 							</form>
 						{/if}
 						<form
 							method="POST"
 							action="?/resolve"
-							use:enhance
+							use:enhanceWithPending={pendingFor(`resolve-${report.id}`)}
 							class="flex flex-direction-column gap-0-5"
 						>
 							<input type="hidden" name="reportId" value={asNumber(report.id)} />
@@ -88,18 +108,22 @@
 								>Decision note <textarea name="note" rows="2" required maxlength="2000"
 								></textarea></label
 							>
-							<div><Button type="submit">Document decision and resolve</Button></div>
+							<div><Button type="submit" loading={pendingAction === `resolve-${report.id}`}>Document decision and resolve</Button></div>
 						</form>
 						{#if !data.isAdmin}
 							<form
 								method="POST"
 								action="?/escalate"
-								use:enhance
+								use:enhanceWithPending={pendingFor(`escalate-${report.id}`)}
 								class="flex gap-0-5 align-items-center"
 							>
 								<input type="hidden" name="reportId" value={asNumber(report.id)} />
 								<label>Escalate to admin ID <input name="adminId" required /></label>
-								<Button type="submit" class="button-outline button-flat">Escalate</Button>
+								<Button
+									type="submit"
+									loading={pendingAction === `escalate-${report.id}`}
+									class="button-outline button-flat"
+								>Escalate</Button>
 							</form>
 						{/if}
 					</div>

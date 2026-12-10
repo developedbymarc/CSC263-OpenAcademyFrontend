@@ -6,8 +6,8 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent, locals }) => {
 	const { course } = await parent();
-	if (!course.modules.some((module) => module.id === params.moduleId))
-		error(404, 'Module not found');
+	const module = course.modules.find((item) => item.id === params.moduleId);
+	if (!module) error(404, 'Module not found');
 	const result = await call(() =>
 		locals.api.quizAttempts.coursesCourseIdModulesModuleIdQuizzesQuizIdGet({
 			courseId: params.courseId,
@@ -31,6 +31,8 @@ export const load: PageServerLoad = async ({ params, parent, locals }) => {
 			)
 		: null;
 	return {
+		course,
+		module,
 		quiz: result.data.data,
 		canTakeQuiz: canEnroll(locals.user),
 		attempts: attempts?.ok ? (attempts.data.data ?? []) : [],

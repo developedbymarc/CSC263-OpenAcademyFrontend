@@ -1,14 +1,30 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
+	import LinkButton from '#lib/components/Button/LinkButton.svelte';
 	import type { QuizAnswerResultDto } from '#lib/api/models/QuizAnswerResultDto.ts';
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, form } = $props();
+	let submitPending = $state(false);
 	const asNumber = (value: unknown) => Number(value);
 </script>
 
 <section class="flex flex-direction-column gap-1">
+	<nav class="flex flex-wrap gap-1" aria-label="Quiz navigation">
+		<LinkButton
+			href={resolve('/(private)/courses/[courseId]/modules/[moduleId]/quizzes', {
+				courseId: data.course.id,
+				moduleId: data.module.id
+			})}
+			class="button-outline button-flat"
+		>Back to quizzes</LinkButton>
+		<LinkButton
+			href={resolve('/(private)/courses/[courseId]', { courseId: data.course.id })}
+			class="button-outline button-flat"
+		>Back to course</LinkButton>
+	</nav>
 	<header>
 		<h2>{data.quiz.title}</h2>
 		<p class="clr-muted">{data.quiz.description}</p>
@@ -16,7 +32,12 @@
 	</header>
 
 	{#if data.canTakeQuiz}
-		<form method="POST" action="?/submit" use:enhance class="flex flex-direction-column gap-1">
+		<form
+			method="POST"
+			action="?/submit"
+			use:enhanceWithPending={(pending) => (submitPending = pending)}
+			class="flex flex-direction-column gap-1"
+		>
 			{#each data.quiz.questions as question (question.id)}
 				<fieldset class="flex flex-direction-column gap-0-5">
 					<legend>{question.text}</legend>
@@ -47,9 +68,15 @@
 						)}%</strong
 					>
 					<p>{asNumber(form.attempt.score)} of {asNumber(form.attempt.totalQuestions)} correct</p>
+					<LinkButton
+						href={resolve('/(private)/courses/[courseId]/modules/[moduleId]/quizzes', {
+							courseId: data.course.id,
+							moduleId: data.module.id
+						})}
+					>Return to quizzes</LinkButton>
 				</Card>
 			{/if}
-			<div><Button type="submit">Submit answers</Button></div>
+			<div><Button type="submit" loading={submitPending}>Submit answers</Button></div>
 		</form>
 		{#if data.attemptError}<p class="clr-muted" role="status">
 				Previous attempts could not be loaded: {data.attemptError}

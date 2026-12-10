@@ -82,7 +82,7 @@
 
 	{#each [...course.modules].sort((a, b) => a.order - b.order) as module (module.id)}
 		<section class="flex flex-direction-column gap-0-5">
-			<h3>{module.title}</h3>
+			<h3>{module.title} - Quizzes</h3>
 			{#each module.quizzes as quiz (quiz.id)}
 				<LinkButton
 					class="button-outline button-flat"

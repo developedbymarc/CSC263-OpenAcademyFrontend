@@ -9,7 +9,7 @@ import type {
 export type Accents = "default" | "error";
 export type ThemeOptions = "light" | "dark" | "gruvbox";
 
-type ButtonOnlyProps = { accent?: Accents };
+type ButtonOnlyProps = { accent?: Accents; loading?: boolean };
 export type ButtonProps = ButtonOnlyProps & HTMLButtonAttributes;
 
 export type LinkButtonProps = ButtonOnlyProps & HTMLAnchorAttributes;

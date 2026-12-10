@@ -9,7 +9,7 @@
 	import { EmailSchema, type IEmailData } from "#lib/forms.ts";
 
 	let { data, title, submitLabel, hint }: { data: any, title: string, submitLabel: string, hint?: string } = $props();
-	const { form, constraints, errors, enhance, message, delayed } = superForm<IEmailData, string>(untrack(() => data.form), {
+	const { form, constraints, errors, enhance, message, submitting } = superForm<IEmailData, string>(untrack(() => data.form), {
 		validators: yupClient(EmailSchema),
 		validationMethod: 'oninput'
 	});
@@ -30,7 +30,7 @@
 			name="email"
 		/>
 		<FormMessage message={$message} />
-		<Button type="submit" disabled={$delayed}>{submitLabel}</Button>
+		<Button type="submit" loading={$submitting}>{submitLabel}</Button>
 	</form>
 </section>
 

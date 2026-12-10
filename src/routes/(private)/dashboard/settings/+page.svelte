@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance as kitEnhance } from '$app/forms';
 	import { superForm } from 'sveltekit-superforms';
 	import { yupClient } from 'sveltekit-superforms/adapters';
 	import { untrack } from 'svelte';
@@ -11,12 +10,16 @@
 	import FormMessage from '#lib/components/FormMessage/FormMessage.svelte';
 	import { ProfileSchema, type IProfileData } from '#lib/forms.ts';
 	import { humanizeDate } from '#lib/utils/utils.ts';
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, form: actionData } = $props();
-	const { form, errors, constraints, enhance, message } = superForm<IProfileData, string>(untrack(() => data.form), {
+	const { form, errors, constraints, enhance, message, submitting } = superForm<IProfileData, string>(untrack(() => data.form), {
 		validators: yupClient(ProfileSchema),
 		validationMethod: 'oninput'
 	});
+	let avatarPending = $state(false);
+	let signOutAllPending = $state(false);
+	let signOutDevicePending = $state<string | null>(null);
 </script>
 
 <div class="flex flex-direction-column gap-2">
@@ -35,21 +38,31 @@
 			<TextInput {...$constraints.expertise} bind:value={$form.expertise} errors={$errors.expertise} label="Expertise" type="text" name="expertise" />
 		{/if}
 		<FormMessage message={$message} />
-		<div><Button type="submit">Save profile</Button></div>
+		<div><Button type="submit" loading={$submitting}>Save profile</Button></div>
 	</form>
 
-	<form method="POST" action="?/avatar" enctype="multipart/form-data" use:kitEnhance class="flex flex-direction-column gap-1">
+	<form
+		method="POST"
+		action="?/avatar"
+		enctype="multipart/form-data"
+		use:enhanceWithPending={(pending) => (avatarPending = pending)}
+		class="flex flex-direction-column gap-1"
+	>
 		<h3>Avatar</h3>
 		{#if data.avatarUrl}<img src={data.avatarUrl} alt="Your avatar" width="96" />{/if}
 		<FileInput label="Upload new avatar" name="avatar" accept="image/*" />
-		<div><Button type="submit">Upload</Button></div>
+		<div><Button type="submit" loading={avatarPending}>Upload</Button></div>
 	</form>
 
 	<section class="flex flex-direction-column gap-1">
 		<div class="flex align-items-center justify-content-space-between">
 			<h3>Signed-in devices</h3>
-			<form method="POST" action="?/signOutAll" use:kitEnhance>
-				<Button type="submit" accent="error" class="button-outline button-flat">Sign out everywhere</Button>
+			<form
+				method="POST"
+				action="?/signOutAll"
+				use:enhanceWithPending={(pending) => (signOutAllPending = pending)}
+			>
+				<Button type="submit" loading={signOutAllPending} accent="error" class="button-outline button-flat">Sign out everywhere</Button>
 			</form>
 		</div>
 		{#each data.devices as d (d.refreshTokenId)}
@@ -58,9 +71,19 @@
 					<p>{d.userAgent}</p>
 					<p class="clr-muted fs1">{d.ip} · signed in {humanizeDate(d.createdAt)}{d.isPersistent ? ' · remembered' : ''}</p>
 				</div>
-				<form method="POST" action="?/signOutDevice" use:kitEnhance>
+				<form
+					method="POST"
+					action="?/signOutDevice"
+					use:enhanceWithPending={(pending) =>
+						(signOutDevicePending = pending ? d.refreshTokenId : null)}
+				>
 					<input type="hidden" name="familyId" value={d.refreshTokenFamilyId} />
-					<Button type="submit" accent="error" class="button-outline button-flat">Sign out</Button>
+					<Button
+						type="submit"
+						loading={signOutDevicePending === d.refreshTokenId}
+						accent="error"
+						class="button-outline button-flat"
+					>Sign out</Button>
 				</form>
 			</Card>
 		{/each}

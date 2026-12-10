@@ -1,10 +1,15 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import StaffForm from '#lib/pages/Dashboard/StaffForm.svelte';
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, form: actionData } = $props();
+	let pendingAction = $state<string | null>(null);
+	let searchPending = $state(false);
+	$effect(() => {
+		if (data.search !== undefined && data.page > 0) searchPending = false;
+	});
 	const asNumber = (value: unknown) => Number(value);
 </script>
 
@@ -16,9 +21,19 @@
 		{#each list as p (p.userId)}
 			<Card class="flex align-items-center justify-content-space-between">
 				<p>{p.firstName} {p.lastName} <span class="clr-muted">· {p.email}</span></p>
-				<form method="POST" {action} use:enhance>
+				<form
+					method="POST"
+					{action}
+					use:enhanceWithPending={(pending) =>
+						(pendingAction = pending ? `remove-${p.userId}` : null)}
+				>
 					<input type="hidden" name="id" value={p.userId} />
-					<Button type="submit" accent="error" class="button-outline button-flat">Remove</Button>
+					<Button
+						type="submit"
+						loading={pendingAction === `remove-${p.userId}`}
+						accent="error"
+						class="button-outline button-flat"
+					>Remove</Button>
 				</form>
 			</Card>
 		{:else}
@@ -35,10 +50,10 @@
 
 	<section class="flex flex-direction-column gap-1">
 		<h3>Accounts</h3>
-		<form method="GET" class="flex align-items-center gap-0-5">
+		<form method="GET" class="flex align-items-center gap-0-5" onsubmit={() => (searchPending = true)}>
 			<label for="user-search">Search users</label>
 			<input id="user-search" type="search" name="search" value={data.search} />
-			<Button type="submit">Search</Button>
+			<Button type="submit" loading={searchPending}>Search</Button>
 		</form>
 		{#each data.accounts?.items ?? [] as account (account.userId)}
 			<Card class="flex flex-direction-column gap-0-5">
@@ -64,7 +79,8 @@
 					<form
 						method="POST"
 						action="?/setUserStatus"
-						use:enhance
+						use:enhanceWithPending={(pending) =>
+							(pendingAction = pending ? `status-${account.userId}` : null)}
 						class="flex align-items-center gap-0-5"
 					>
 						<input type="hidden" name="userId" value={account.userId} />
@@ -78,11 +94,20 @@
 							/></label
 						>
 						<label>Reason <input name="reason" maxlength="500" /></label>
-						<Button type="submit">Update status</Button>
+						<Button type="submit" loading={pendingAction === `status-${account.userId}`}>Update status</Button>
 					</form>
-					<form method="POST" action="?/deleteUser" use:enhance>
+					<form
+						method="POST"
+						action="?/deleteUser"
+						use:enhanceWithPending={(pending) =>
+							(pendingAction = pending ? `delete-${account.userId}` : null)}
+					>
 						<input type="hidden" name="userId" value={account.userId} />
-						<Button type="submit" accent="error" class="button-outline button-flat"
+						<Button
+							type="submit"
+							loading={pendingAction === `delete-${account.userId}`}
+							accent="error"
+							class="button-outline button-flat"
 							>Remove account</Button
 						>
 					</form>

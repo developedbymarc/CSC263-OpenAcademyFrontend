@@ -22,10 +22,12 @@
 	let category = $state('');
 	let pageSize = $state('12');
 	let verticalCards = $state(false);
+	let searchPending = $state(false);
 	$effect(() => {
 		title = data.query.title;
 		category = data.query.category;
 		pageSize = String(data.query.pageSize);
+		searchPending = false;
 	});
 
 	const courses = $derived(data.catalog.items);
@@ -52,9 +54,15 @@
 </script>
 
 <!-- One GET form drives the search box (in ExploreHead) and the sidebar; the URL query string is the state. -->
-<form id={FORM_ID} method="GET" action={resolve('/explore')} data-sveltekit-keepfocus></form>
+<form
+	id={FORM_ID}
+	method="GET"
+	action={resolve('/explore')}
+	data-sveltekit-keepfocus
+	onsubmit={() => (searchPending = true)}
+></form>
 
-<ExploreHead bind:title formId={FORM_ID} />
+<ExploreHead bind:title formId={FORM_ID} pending={searchPending} />
 <section class="explore-container gap-2">
 	<aside class="explore__filters flex flex-direction-column gap-1">
 		<h3>Refine your search</h3>
@@ -91,7 +99,7 @@
 			containerClass="flex-direction-column"
 		/>
 
-		<Button type="submit" form={FORM_ID}>Apply</Button>
+		<Button type="submit" form={FORM_ID} loading={searchPending}>Apply</Button>
 		{#if hasFilters}
 			<LinkButton class="button-outline button-flat" href={resolve('/explore')}
 				>Clear all</LinkButton

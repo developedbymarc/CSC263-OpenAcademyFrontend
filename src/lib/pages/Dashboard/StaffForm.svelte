@@ -8,7 +8,7 @@
 	import { StaffSchema, type IStaffData } from '#lib/forms.ts';
 
 	let { data, action, title }: { data: any; action: string; title: string } = $props();
-	const { form, errors, constraints, enhance, message } = superForm<IStaffData, string>(untrack(() => data), {
+	const { form, errors, constraints, enhance, message, submitting } = superForm<IStaffData, string>(untrack(() => data), {
 		validators: yupClient(StaffSchema),
 		validationMethod: 'oninput',
 		resetForm: true
@@ -26,5 +26,5 @@
 	<TextInput {...$constraints.password} bind:value={$form.password} errors={$errors.password} label="Password" type="password" name="password" />
 	<TextInput {...$constraints.confirmedPassword} bind:value={$form.confirmedPassword} errors={$errors.confirmedPassword} label="Confirm Password" type="password" name="confirmedPassword" />
 	<FormMessage message={$message} />
-	<div><Button type="submit">Create</Button></div>
+	<div><Button type="submit" loading={$submitting}>Create</Button></div>
 </form>

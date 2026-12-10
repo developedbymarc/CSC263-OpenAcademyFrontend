@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import Button from '#lib/components/Button/Button.svelte';
 	import LinkButton from '#lib/components/Button/LinkButton.svelte';
@@ -13,6 +12,7 @@
 	import { Carta, Markdown } from 'carta-md';
 	import { sanitizeMarkdownHtml } from '#lib/utils/markdown.ts';
 	import 'carta-md/default.css';
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let {
 		course,
@@ -42,6 +42,8 @@
 	const carta = new Carta({ sanitizer: sanitizeMarkdownHtml });
 	const href = (lessonId: string) =>
 		resolve('/(private)/courses/[courseId]/lessons/[lessonId]', { courseId: course.id, lessonId });
+	let completionPending = $state(false);
+	let assetUploadPending = $state(false);
 
 	const ordered = $derived(
 		[...course.modules]
@@ -89,9 +91,13 @@
 			{#if lessonCompleted}
 				<p class="clr-accent" role="status">Lesson complete</p>
 			{:else}
-				<form method="POST" action="?/complete" use:enhance>
+				<form
+					method="POST"
+					action="?/complete"
+					use:enhanceWithPending={(pending) => (completionPending = pending)}
+				>
 					<input type="hidden" name="moduleId" value={lesson.moduleId} />
-					<Button type="submit">Mark lesson complete</Button>
+					<Button type="submit" loading={completionPending}>Mark lesson complete</Button>
 				</form>
 			{/if}
 			{#if form?.completionError}<p class="clr-error" role="status">{form.completionError}</p>{/if}
@@ -104,10 +110,16 @@
 	{#if canUploadAssets}
 		<section class="flex flex-direction-column gap-1" aria-label="Upload lesson assets">
 			<h3>Upload an image or video</h3>
-			<form method="POST" action="?/uploadAsset" enctype="multipart/form-data" use:enhance>
+			<form
+				class="flex flex-direction-column gap-1"
+				method="POST"
+				action="?/uploadAsset"
+				enctype="multipart/form-data"
+				use:enhanceWithPending={(pending) => (assetUploadPending = pending)}
+			>
 				<input type="hidden" name="moduleId" value={lesson.moduleId} />
 				<FileInput label="Choose a file" name="file" accept="image/*,video/*" required />
-				<Button type="submit">Upload</Button>
+				<Button type="submit" loading={assetUploadPending}>Upload</Button>
 			</form>
 			{#if form?.uploadError}<p class="clr-error" role="status">{form.uploadError}</p>{/if}
 			{#if form?.uploadSuccess}

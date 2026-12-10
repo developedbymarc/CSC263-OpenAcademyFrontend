@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
@@ -8,6 +7,7 @@
 	import RadioInput from '#lib/components/Inputs/RadioInput.svelte';
 	import TextAreaInput from '#lib/components/Inputs/TextAreaInput.svelte';
 	import TextInput from '#lib/components/Inputs/TextInput.svelte';
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	type QuizOption = { id: number; text: string };
 	type QuizQuestion = {
@@ -24,6 +24,7 @@
 	let title = $state('');
 	let description = $state('');
 	let passingPercentage = $state(70);
+	let createPending = $state(false);
 
 	function createQuestion(): QuizQuestion {
 		return {
@@ -60,6 +61,12 @@
 </script>
 
 <section class="flex flex-direction-column gap-1">
+	<div>
+		<LinkButton
+			href={resolve('/(private)/courses/[courseId]', { courseId: data.course.id })}
+			class="button-outline button-flat"
+		>Back to course</LinkButton>
+	</div>
 	<h2>{data.module.title} quizzes</h2>
 	{#each data.quizzes as quiz (quiz.id)}
 		<Card class="quiz-card">
@@ -80,7 +87,12 @@
 	{/each}
 
 	{#if data.canManageQuizzes}
-		<form method="POST" action="?/create" use:enhance class="quiz-form">
+		<form
+			method="POST"
+			action="?/create"
+			use:enhanceWithPending={(pending) => (createPending = pending)}
+			class="quiz-form"
+		>
 			<h3>Create a quiz</h3>
 			<TextInput
 				bind:value={title}
@@ -178,7 +190,7 @@
 			>Add question</Button>
 			{#if form?.error}<p class="clr-error" role="alert">{form.error}</p>{/if}
 			{#if form?.createdQuizId}<p class="clr-accent" role="status">Quiz created.</p>{/if}
-			<div><Button type="submit">Create quiz</Button></div>
+			<div><Button type="submit" loading={createPending}>Create quiz</Button></div>
 		</form>
 	{/if}
 </section>

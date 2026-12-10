@@ -27,7 +27,7 @@
 					{@const progressLesson = progress?.modules
 						.find((item) => item.moduleId === module.id)
 						?.lessons.find((item) => item.lessonId === lesson.id)}
-					<li>
+					<li class="flex align-items-center gap-1">
 						<a
 							class="course-aside__lesson"
 							{href}

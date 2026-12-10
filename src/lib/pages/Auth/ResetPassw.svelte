@@ -9,7 +9,7 @@
 	import { ResetPasswordSchema, type IResetPasswordData } from "#lib/forms.ts";
 
     let { data } = $props();
-    const { form, constraints, errors, enhance, message } = superForm<IResetPasswordData, string>(untrack(() => data.form), {
+    const { form, constraints, errors, enhance, message, submitting } = superForm<IResetPasswordData, string>(untrack(() => data.form), {
       validators: yupClient(ResetPasswordSchema),
       validationMethod: 'oninput',
       dataType: "json"
@@ -45,7 +45,7 @@
         </div>
         <FormMessage message={$message} />
         <div class="flex flex-direction-column gap-1">
-            <Button type="submit">Reset Password</Button>
+            <Button type="submit" loading={$submitting}>Reset Password</Button>
         </div>
     </form>
 </section>

@@ -112,7 +112,7 @@
 
 <div class="flex flex-direction-column gap-1 margin-block-start-1">
     <h2>Lessons</h2>
-    {#each $form.modules[idx].lessons as lesson, lessonIdx (lesson)}
+    {#each $form.modules[idx].lessons as lesson, lessonIdx (lessonIdx)}
         <Card class="card-medium">
             <LessonForm {form} {errors} {constraints} moduleIdx={idx} idx={lessonIdx} />
         </Card>

@@ -3,7 +3,7 @@
 	import TextInput from "#lib/components/Inputs/TextInput.svelte";
 
     // `form` ties the input and the button to the filters <form> in Explore.svelte, so one GET submits everything.
-    let { title = $bindable(""), formId }: { title?: string, formId: string } = $props();
+    let { title = $bindable(""), formId, pending = false }: { title?: string, formId: string, pending?: boolean } = $props();
 </script>
 
 <section class="explore-head-container flex flex-direction-column gap-1-5 align-items-center">
@@ -27,7 +27,7 @@
             type="text"
         />
 
-        <Button type="submit" form={formId} class="button-outline button-flat">
+        <Button type="submit" form={formId} loading={pending} class="button-outline button-flat">
             Search
             <i class="fa-solid fa-magnifying-glass"></i>
         </Button>

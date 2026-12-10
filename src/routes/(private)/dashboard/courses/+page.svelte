@@ -1,18 +1,23 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let { data, form } = $props();
+	let statusUpdatePending = $state<string | null>(null);
+	let searchPending = $state(false);
+	$effect(() => {
+		if (data.search !== undefined && data.page > 0) searchPending = false;
+	});
 	const asNumber = (value: unknown) => Number(value);
 </script>
 
 <section class="flex flex-direction-column gap-1">
 	<h2>Course management</h2>
-	<form method="GET" class="flex gap-0-5">
+	<form method="GET" class="flex gap-0-5" onsubmit={() => (searchPending = true)}>
 		<label for="course-search">Search courses</label>
 		<input id="course-search" type="search" name="search" value={data.search} />
-		<Button type="submit">Search</Button>
+		<Button type="submit" loading={searchPending}>Search</Button>
 	</form>
 	{#if data.loadError}<p class="clr-error" role="alert">
 			Could not load courses: {data.loadError}
@@ -35,7 +40,13 @@
 					</p>
 				</div>
 			</div>
-			<form method="POST" action="?/setStatus" use:enhance class="flex align-items-center gap-0-5">
+			<form
+				method="POST"
+				action="?/setStatus"
+				use:enhanceWithPending={(pending) =>
+					(statusUpdatePending = pending ? course.courseId : null)}
+				class="flex align-items-center gap-0-5"
+			>
 				<input type="hidden" name="courseId" value={course.courseId} />
 				<label
 					>Status code <input
@@ -47,7 +58,7 @@
 					/></label
 				>
 				<label>Reason <input name="reason" maxlength="500" /></label>
-				<Button type="submit">Update status</Button>
+				<Button type="submit" loading={statusUpdatePending === course.courseId}>Update status</Button>
 			</form>
 		</Card>
 	{:else}

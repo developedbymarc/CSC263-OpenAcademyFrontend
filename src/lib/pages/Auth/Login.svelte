@@ -10,7 +10,7 @@
 	import { LoginSchema, type ILoginData } from "#lib/forms.ts";
 
     let { data } = $props();
-    const { form, constraints, errors, enhance, message, delayed } = superForm<ILoginData, string>(untrack(() => data.form), {
+    const { form, constraints, errors, enhance, message, submitting } = superForm<ILoginData, string>(untrack(() => data.form), {
       validators: yupClient(LoginSchema),
       validationMethod: 'oninput'
     });
@@ -54,7 +54,7 @@
         </div>
         <FormMessage message={$message} />
         <div class="flex flex-direction-column gap-1">
-            <Button type="submit" disabled={$delayed}>Login</Button>
+            <Button type="submit" loading={$submitting}>Login</Button>
             <p class="text-center"><a href="{resolve('/auth/forgot-passw')}" data-active="true">Forgot password?</a></p>
             <p class="text-center">
                 Don't have an account?

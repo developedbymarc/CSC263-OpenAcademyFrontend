@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import Button from '#lib/components/Button/Button.svelte';
 	import LinkButton from '#lib/components/Button/LinkButton.svelte';
 	import { resolve } from '$app/paths';
 	import type { ICourseDetail } from '#lib/types/entities/course.ts';
 	import CourseExploreModule from './CourseExploreModule.svelte';
 	import '#lib/styles/containers.css';
+	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
 	let {
 		data,
@@ -19,6 +19,7 @@
 	// backend let us read the course content (already enrolled, or the course's instructor/an admin).
 	const enrolled = $derived(!!form?.enrolled);
 	const canOpen = $derived(enrolled || data.hasAccess);
+	let enrollPending = $state(false);
 </script>
 
 <div class="course-explore-container flex flex-direction-column gap-2">
@@ -39,8 +40,12 @@
 					>
 				{/if}
 				{#if (data.canEnroll || !data.loggedIn) && !data.hasAccess}
-					<form method="POST" action="?/enroll" use:enhance>
-						<Button type="submit" disabled={enrolled}
+					<form
+						method="POST"
+						action="?/enroll"
+						use:enhanceWithPending={(pending) => (enrollPending = pending)}
+					>
+						<Button type="submit" loading={enrollPending} disabled={enrolled}
 							>{enrolled ? 'Enrolled' : data.loggedIn ? 'Enroll' : 'Log in to enroll'}</Button
 						>
 					</form>
