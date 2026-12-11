@@ -95,6 +95,7 @@ export interface ILessonView {
     description: string;
     content: string;
     order: number;
+    status: string;
 }
 
 export interface IModuleView {
@@ -103,6 +104,7 @@ export interface IModuleView {
     title: string;
     description: string;
     order: number;
+    status: string;
     lessons: ILessonView[];
     quizzes: { id: string; title: string; description: string }[];
 }

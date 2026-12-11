@@ -23,6 +23,46 @@
 	{#if form?.success}<p class="clr-accent" role="status">{form.success}</p>{/if}
 
 	<section class="flex flex-direction-column gap-0-5">
+		<h3>Banned words</h3>
+		<p class="clr-muted">Words added here are used by the backend automoderation filter.</p>
+		{#if data.bannedWordsLoadError}
+			<p class="clr-error" role="alert">Could not load banned words: {data.bannedWordsLoadError}</p>
+		{/if}
+		<form
+			method="POST"
+			action="?/addBannedWord"
+			use:enhanceWithPending={(pending) => (pendingAction = pending ? 'add-banned-word' : null)}
+			class="flex align-items-end gap-1"
+		>
+			<TextInput label="Word or phrase" name="word" type="text" required />
+			<Button type="submit" loading={pendingAction === 'add-banned-word'}>Add banned word</Button>
+		</form>
+		<ul class="flex flex-direction-column gap-0-5">
+			{#each data.bannedWords as bannedWord (asNumber(bannedWord.id))}
+				<li class="flex align-items-center gap-1">
+					<span>{bannedWord.word}</span>
+					<form
+						method="POST"
+						action="?/deleteBannedWord"
+						use:enhanceWithPending={(pending) =>
+							(pendingAction = pending ? `delete-word-${asNumber(bannedWord.id)}` : null)}
+					>
+						<input type="hidden" name="wordId" value={asNumber(bannedWord.id)} />
+						<Button
+							type="submit"
+							loading={pendingAction === `delete-word-${asNumber(bannedWord.id)}`}
+							accent="error"
+							class="button-outline button-flat">Remove</Button
+						>
+					</form>
+				</li>
+			{:else}
+				<li class="clr-muted">No banned words have been added.</li>
+			{/each}
+		</ul>
+	</section>
+
+	<section class="flex flex-direction-column gap-0-5">
 		<h3>Flagged case alerts</h3>
 		{#each data.alerts as alert (alert.id)}
 			<Card class="dashboard-activity-row">

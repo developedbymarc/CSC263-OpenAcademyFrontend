@@ -9,16 +9,19 @@ const isResolutionReason = (value: string): value is 'Resolved' | 'Spam' | 'Othe
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!canModerate(locals.user)) error(403, 'Moderators only');
 	const admin = isAdmin(locals.user);
-	const [reports, alerts] = await Promise.all([
+	const [reports, alerts, bannedWords] = await Promise.all([
 		call(() => locals.api.moderation.moderationReportsGet()),
 		admin
 			? call(() => locals.api.moderation.moderationAdminAlertsGet({}))
-			: call(() => locals.api.moderation.moderationAlertsGet({}))
+			: call(() => locals.api.moderation.moderationAlertsGet({})),
+		call(() => locals.api.moderation.moderationBannedWordsGet())
 	]);
 	return {
 		isAdmin: admin,
 		reports: reports.ok ? (reports.data.data ?? []) : [],
 		alerts: alerts.ok ? (alerts.data.data ?? []) : [],
+		bannedWords: bannedWords.ok ? (bannedWords.data.data ?? []) : [],
+		bannedWordsLoadError: bannedWords.ok ? null : bannedWords.error.message,
 		loadError:
 			[reports.ok ? null : reports.error.message, alerts.ok ? null : alerts.error.message]
 				.filter(Boolean)
@@ -27,6 +30,31 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
+	addBannedWord: async ({ request, locals }) => {
+		if (!canModerate(locals.user)) error(403, 'Moderators and admins only');
+		const word = String((await request.formData()).get('word') ?? '').trim();
+		if (!word) return fail(400, { error: 'Enter a banned word.' });
+		const result = await call(() =>
+			locals.api.moderation.moderationBannedWordsPost({
+				addBannedWordRequest: { word }
+			})
+		);
+		if (!result.ok) return fail(400, { error: result.error.message });
+		if (!result.data.data) return fail(502, { error: 'The API did not confirm the banned word.' });
+		return { success: `Added "${result.data.data.word}" to the banned-word list.` };
+	},
+	deleteBannedWord: async ({ request, locals }) => {
+		if (!canModerate(locals.user)) error(403, 'Moderators and admins only');
+		const wordId = Number((await request.formData()).get('wordId'));
+		if (!Number.isSafeInteger(wordId) || wordId <= 0)
+			return fail(400, { error: 'Choose a valid banned word.' });
+		const result = await call(() =>
+			locals.api.moderation.moderationBannedWordsWordIdDelete({ wordId })
+		);
+		return result.ok
+			? { success: 'Banned word removed.' }
+			: fail(400, { error: result.error.message });
+	},
 	claim: async ({ request, locals }) => {
 		if (!canModerate(locals.user) || isAdmin(locals.user))
 			error(403, 'Only moderators can claim a case');

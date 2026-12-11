@@ -9,6 +9,8 @@
 	progress={data.studentProgress}
 	progressError={data.progressError}
 	canViewStudentProgress={data.canViewStudentProgress}
+	canRequestCertificate={data.canMarkComplete}
+	actionData={form}
 	certificateHtml={form?.certificateHtml}
 	certificateError={form?.certificateError}
 />

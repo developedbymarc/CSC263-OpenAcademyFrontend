@@ -6,8 +6,10 @@
 
 	let {
 		course,
-		progress = null
-	}: { course: ICourseDetail; progress?: CourseProgressDto | null } = $props();
+		progress = null,
+		canManageCourses = false
+	}: { course: ICourseDetail; progress?: CourseProgressDto | null; canManageCourses?: boolean } =
+		$props();
 
 	const modules = $derived([...course.modules].sort((a, b) => a.order - b.order));
 	const lessonHref = (lessonId: string) =>
@@ -20,7 +22,14 @@
 
 	{#each modules as module (module.id)}
 		<nav class="course-aside__module flex flex-direction-column gap-0-5" aria-label={module.title}>
-			<h3 class="fs1">{module.title}</h3>
+			<h3 class="fs1">
+				{module.title}
+				{#if canManageCourses}
+					<span class="content-status-badge" class:published={module.status === 'Published'}
+						>{module.status}</span
+					>
+				{/if}
+			</h3>
 			<ul class="flex flex-direction-column gap-0-25">
 				{#each [...module.lessons].sort((a, b) => a.order - b.order) as lesson (lesson.id)}
 					{@const href = lessonHref(lesson.id)}
@@ -40,6 +49,11 @@
 								<i class="fa-regular fa-circle-play" aria-hidden="true"></i>
 							{/if}
 							{lesson.title}
+							{#if canManageCourses}
+								<span class="content-status-badge" class:published={lesson.status === 'Published'}
+									>{lesson.status}</span
+								>
+							{/if}
 						</a>
 					</li>
 				{/each}
@@ -68,5 +82,18 @@
 	.course-aside__lesson[data-active="true"] {
 		background-color: hsl(from var(--accent) h s l / var(--btnOutlineAlpha));
 		text-decoration: none;
+	}
+
+	.content-status-badge {
+		display: inline-block;
+		padding: 0.1rem 0.35rem;
+		border: var(--globBorderThickness) solid var(--bgOverlay);
+		border-radius: var(--globBorderRadius);
+		font-size: 0.75em;
+		white-space: nowrap;
+	}
+
+	.content-status-badge.published {
+		color: var(--accent);
 	}
 </style>

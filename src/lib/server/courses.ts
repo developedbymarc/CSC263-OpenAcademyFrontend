@@ -24,7 +24,8 @@ const toLesson = (l: LessonDto): ILessonView => ({
 	title: l.title,
 	description: l.description,
 	content: l.content,
-	order: fromInt(l.order)
+	order: fromInt(l.order),
+	status: l.status
 });
 
 const toAsset = (a: LessonAssetDto): ILessonAssetView => ({
@@ -146,6 +147,7 @@ export async function getCourse(
 							title: m.title,
 							description: m.description,
 							order: fromInt(m.order),
+							status: m.status,
 							lessons: (l.data.data ?? []).map(toLesson).sort(byOrder),
 							quizzes: m.quizzes
 						}
