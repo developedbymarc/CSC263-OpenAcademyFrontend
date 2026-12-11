@@ -13,7 +13,13 @@
 	import FormMessage from '#lib/components/FormMessage/FormMessage.svelte';
 	import { enhanceWithPending } from '#lib/utils/enhanceWithPending.ts';
 
-	let { data, actionData } = $props();
+	let {
+		data,
+		actionData,
+		action = '?/create',
+		heading = 'create course',
+		submitLabel = 'Submit Course'
+	} = $props();
 	const { form, constraints, errors, enhance, reset, message, submitting } = superForm<
 		ICourseData,
 		string
@@ -62,13 +68,13 @@
 <form
 	class="course-form flex flex-direction-column gap-1"
 	method="POST"
-	action="?/create"
+	{action}
 	enctype="multipart/form-data"
 	use:enhance
 >
 	<div class="flex flex-direction-column gap-1">
 		<h2 class="fs2">
-			<span class="text-stroke clr-accent"><Logo /></span> / create course
+			<span class="text-stroke clr-accent"><Logo /></span> / {heading}
 		</h2>
 		<TextInput
 			{...$constraints.title}
@@ -119,7 +125,7 @@
 
 	<FormMessage message={$message} />
 	<div class="flex gap-1 margin-block-start-2 justify-content-space-between">
-		<Button type="submit" loading={$submitting}>Submit Course</Button>
+		<Button type="submit" loading={$submitting}>{submitLabel}</Button>
 		<div class="flex align-items-center gap-1">
 			<!-- The API has no draft/publish switch yet: new courses are created with the backend's default status. -->
 			<Button onclick={() => reset()} type="button" accent="error">Reset</Button>

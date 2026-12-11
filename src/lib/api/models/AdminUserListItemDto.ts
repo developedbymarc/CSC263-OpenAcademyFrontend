@@ -50,7 +50,7 @@ export interface AdminUserListItemDto {
     /**
      * 
      */
-    status: 'Active' | 'Disabled';
+    status: number;
     /**
      * 
      */

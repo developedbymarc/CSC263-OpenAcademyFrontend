@@ -38,7 +38,7 @@ export interface AdminCourseListItemDto {
     /**
      * 
      */
-    status: 'Draft' | 'Published' | 'ModerationHold';
+    status: number;
     /**
      * 
      */

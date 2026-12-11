@@ -132,6 +132,8 @@ docs/StudentCourseProgressDto.md
 docs/SubmitQuizAnswerRequest.md
 docs/SubmitQuizRequest.md
 docs/UpdateAdminCourseStatusRequest.md
+docs/UpdateAdminLessonStatusRequest.md
+docs/UpdateAdminModuleStatusRequest.md
 docs/UpdateAdminUserStatusRequest.md
 docs/UpdateCategoryRequest.md
 docs/UpdateCourseRequest.md
@@ -242,6 +244,8 @@ models/StudentCourseProgressDto.ts
 models/SubmitQuizAnswerRequest.ts
 models/SubmitQuizRequest.ts
 models/UpdateAdminCourseStatusRequest.ts
+models/UpdateAdminLessonStatusRequest.ts
+models/UpdateAdminModuleStatusRequest.ts
 models/UpdateAdminUserStatusRequest.ts
 models/UpdateCategoryRequest.ts
 models/UpdateCourseRequest.ts

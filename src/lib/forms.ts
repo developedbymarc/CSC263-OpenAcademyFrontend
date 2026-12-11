@@ -84,12 +84,13 @@ export const COURSE_THUMBNAIL_TYPES = ['image/jpeg', 'image/png'] as const;
 type IPureCourse = Omit<
 	ICourse,
 	'id' | 'createdAt' | 'updatedAt' | 'modules' | 'categories' | 'status' | 'instructorId'
-> & { modules: IPureModule[]; thumbnail?: File | null };
+> & { modules: IPureModule[]; categoryIds: number[]; thumbnail?: File | null };
 export type ICourseData = InferType<typeof CourseSchema>;
 export const CourseSchema: ObjectSchema<IPureCourse> = object().shape({
 	title: string().min(1).max(64).required(),
 	description: string().min(1).max(64).required(),
 	modules: array().of(ModuleSchema).default([]),
+	categoryIds: array().of(number().integer().min(0).required()).default([]),
 	thumbnail: mixed<File>()
 		.notRequired()
 		.test(

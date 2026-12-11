@@ -59,6 +59,16 @@ import {
     UpdateAdminCourseStatusRequestToJSON,
 } from '../models/UpdateAdminCourseStatusRequest';
 import {
+    type UpdateAdminLessonStatusRequest,
+    UpdateAdminLessonStatusRequestFromJSON,
+    UpdateAdminLessonStatusRequestToJSON,
+} from '../models/UpdateAdminLessonStatusRequest';
+import {
+    type UpdateAdminModuleStatusRequest,
+    UpdateAdminModuleStatusRequestFromJSON,
+    UpdateAdminModuleStatusRequestToJSON,
+} from '../models/UpdateAdminModuleStatusRequest';
+import {
     type UpdateAdminUserStatusRequest,
     UpdateAdminUserStatusRequestFromJSON,
     UpdateAdminUserStatusRequestToJSON,
@@ -110,6 +120,28 @@ export interface AdminDeleteModeratorModeratorIdDeleteRequest {
      * 
      */
     moderatorId: string;
+}
+
+export interface AdminLessonsLessonIdStatusPatchRequest {
+    /**
+     *
+     */
+    lessonId: string;
+    /**
+      *
+     */
+    updateAdminLessonStatusRequest: UpdateAdminLessonStatusRequest;
+}
+
+export interface AdminModulesModuleIdStatusPatchRequest {
+    /**
+     *
+     */
+    moduleId: string;
+    /**
+      *
+     */
+    updateAdminModuleStatusRequest: UpdateAdminModuleStatusRequest;
 }
 
 export interface AdminReportsPlatformGetRequest {
@@ -401,6 +433,59 @@ export class AdminApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for adminLessonsLessonIdStatusPatch without sending the request
+     */
+    async adminLessonsLessonIdStatusPatchRequestOpts(requestParameters: AdminLessonsLessonIdStatusPatchRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['lessonId'] == null) {
+            throw new runtime.RequiredError(
+                'lessonId',
+                'Required parameter "lessonId" was null or undefined when calling adminLessonsLessonIdStatusPatch().'
+            );
+        }
+
+        if (requestParameters['updateAdminLessonStatusRequest'] == null) {
+            throw new runtime.RequiredError(
+                'updateAdminLessonStatusRequest',
+                'Required parameter "updateAdminLessonStatusRequest" was null or undefined when calling adminLessonsLessonIdStatusPatch().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/Admin/lessons/{lessonId}/status`;
+        urlPath = urlPath.replace('{lessonId}', encodeURIComponent(String(requestParameters['lessonId'])));
+
+        return {
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateAdminLessonStatusRequestToJSON(requestParameters['updateAdminLessonStatusRequest']),
+        };
+    }
+
+    /**
+     */
+    async adminLessonsLessonIdStatusPatchRaw(requestParameters: AdminLessonsLessonIdStatusPatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ModelApiResponse>> {
+        const requestOptions = await this.adminLessonsLessonIdStatusPatchRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ModelApiResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async adminLessonsLessonIdStatusPatch(requestParameters: AdminLessonsLessonIdStatusPatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ModelApiResponse> {
+        const response = await this.adminLessonsLessonIdStatusPatchRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for adminModeratorsGet without sending the request
      */
     async adminModeratorsGetRequestOpts(): Promise<runtime.RequestOpts> {
@@ -432,6 +517,59 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminModeratorsGet(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ApiResponseOfIEnumerableOfGetAllModeratorsDto> {
         const response = await this.adminModeratorsGetRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for adminModulesModuleIdStatusPatch without sending the request
+     */
+    async adminModulesModuleIdStatusPatchRequestOpts(requestParameters: AdminModulesModuleIdStatusPatchRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['moduleId'] == null) {
+            throw new runtime.RequiredError(
+                'moduleId',
+                'Required parameter "moduleId" was null or undefined when calling adminModulesModuleIdStatusPatch().'
+            );
+        }
+
+        if (requestParameters['updateAdminModuleStatusRequest'] == null) {
+            throw new runtime.RequiredError(
+                'updateAdminModuleStatusRequest',
+                'Required parameter "updateAdminModuleStatusRequest" was null or undefined when calling adminModulesModuleIdStatusPatch().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/Admin/modules/{moduleId}/status`;
+        urlPath = urlPath.replace('{moduleId}', encodeURIComponent(String(requestParameters['moduleId'])));
+
+        return {
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateAdminModuleStatusRequestToJSON(requestParameters['updateAdminModuleStatusRequest']),
+        };
+    }
+
+    /**
+     */
+    async adminModulesModuleIdStatusPatchRaw(requestParameters: AdminModulesModuleIdStatusPatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ModelApiResponse>> {
+        const requestOptions = await this.adminModulesModuleIdStatusPatchRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ModelApiResponseFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async adminModulesModuleIdStatusPatch(requestParameters: AdminModulesModuleIdStatusPatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ModelApiResponse> {
+        const response = await this.adminModulesModuleIdStatusPatchRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

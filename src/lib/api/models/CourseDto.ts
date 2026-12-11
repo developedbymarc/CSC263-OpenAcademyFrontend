@@ -42,7 +42,7 @@ export interface CourseDto {
     /**
      * 
      */
-    status: 'Draft' | 'Published' | 'ModerationHold';
+    status: number;
 }
 
 /**

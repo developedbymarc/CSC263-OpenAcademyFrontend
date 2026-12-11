@@ -1,7 +1,30 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { call, toInt } from '#lib/server/api.ts';
+import { message, superValidate } from 'sveltekit-superforms';
+import { yup } from 'sveltekit-superforms/adapters';
+import {
+	COURSE_THUMBNAIL_TYPES,
+	CourseSchema,
+	type ICourseData
+} from '#lib/forms.js';
+import { applyApiError, call, toInt } from '#lib/server/api.ts';
+import { contentStatusLabel } from '#lib/utils/contentStatus.ts';
 import { canEnroll, canManageCourses } from '#lib/utils/roles.ts';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ parent }) => {
+	const { course } = await parent();
+	const form = await superValidate<ICourseData>(
+		{
+			title: course.title,
+			description: course.description,
+			categoryIds: course.categories.map((category) => category.id),
+			modules: [],
+			thumbnail: null
+		},
+		yup(CourseSchema)
+	);
+	return { editorForm: form };
+};
 
 export const actions: Actions = {
 	certificate: async ({ params, locals }) => {
@@ -15,100 +38,145 @@ export const actions: Actions = {
 		}
 		return { certificateHtml: result.data };
 	},
-	updateCourse: async ({ params, request, locals }) => {
+	editCourse: async ({ params, request, locals }) => {
 		if (!canManageCourses(locals.user)) error(403, 'Only instructors can edit courses');
-		const formData = await request.formData();
-		const title = String(formData.get('title') ?? '').trim();
-		const description = String(formData.get('description') ?? '').trim();
-		const categoryIdValues = formData.getAll('categoryIds').map(Number);
-		if (!title || !description)
-			return fail(400, { courseActionError: 'Title and description are required.' });
-		if (categoryIdValues.some((id) => !Number.isSafeInteger(id) || id < 0))
-			return fail(400, { courseActionError: 'The course categories are invalid.' });
-		const result = await call(() =>
+		const form = await superValidate(request, yup(CourseSchema));
+		if (!form.valid) return fail(400, { form });
+
+		const course = await call(() =>
 			locals.api.courses.coursesCourseIdPut({
 				courseId: params.courseId,
 				updateCourseRequest: {
-					title,
-					description,
-					categoryIds: categoryIdValues.map(toInt)
+					title: form.data.title,
+					description: form.data.description,
+					categoryIds: form.data.categoryIds.map(toInt)
 				}
 			})
 		);
-		if (!result.ok)
-			return fail(
-				result.error.status >= 400 && result.error.status < 600 ? result.error.status : 502,
-				{ courseActionError: result.error.message }
+		if (!course.ok) return applyApiError(form, course.error);
+		if (!course.data.data)
+			return fail(502, { form, courseActionError: 'The API did not confirm the course update.' });
+
+		for (const [moduleIndex, module] of form.data.modules.entries()) {
+			const moduleResult = await call(() =>
+				locals.api.modules.coursesCourseIdModulesPost({
+					courseId: params.courseId,
+					createModuleRequest: {
+						title: module.title,
+						description: module.description,
+						order: toInt(module.order ?? moduleIndex)
+					}
+				})
 			);
-		if (!result.data.data)
-			return fail(502, { courseActionError: 'The API did not confirm the course update.' });
-		return {
-			courseActionSuccess: 'Course details updated.',
-			courseStatus: result.data.data.status
-		};
+			if (!moduleResult.ok)
+				return fail(
+					moduleResult.error.status >= 400 && moduleResult.error.status < 600
+						? moduleResult.error.status
+						: 502,
+					{
+						form,
+						courseActionError:
+							`Course details were saved, but module "${module.title}" failed: ${moduleResult.error.message}`
+					}
+				);
+			if (!moduleResult.data.data)
+				return fail(502, {
+					form,
+					courseActionError: `Course details were saved, but the API did not confirm module "${module.title}".`
+				});
+			const moduleId = moduleResult.data.data.id;
+
+			for (const [lessonIndex, lesson] of module.lessons.entries()) {
+				const lessonResult = await call(() =>
+					locals.api.lessons.coursesCourseIdModulesModuleIdLessonsPost({
+						courseId: params.courseId,
+						moduleId,
+						createLessonRequest: {
+							title: lesson.title,
+							description: lesson.description,
+							content: lesson.content,
+							order: toInt(lesson.order ?? lessonIndex)
+						}
+					})
+				);
+				if (!lessonResult.ok)
+					return fail(
+						lessonResult.error.status >= 400 && lessonResult.error.status < 600
+							? lessonResult.error.status
+							: 502,
+						{
+							form,
+							courseActionError:
+								`Course details and module "${module.title}" were saved, but lesson "${lesson.title}" failed: ${lessonResult.error.message}`
+						}
+					);
+				if (!lessonResult.data.data)
+					return fail(502, {
+						form,
+						courseActionError:
+							`Course details and module "${module.title}" were saved, but the API did not confirm lesson "${lesson.title}".`
+					});
+			}
+		}
+
+		const thumbnailFile = form.data.thumbnail;
+		if (thumbnailFile) {
+			const thumbnail = await call(() =>
+				locals.api.uploadCourseThumbnail(params.courseId, thumbnailFile)
+			);
+			if (!thumbnail.ok)
+				return fail(502, {
+					form,
+					thumbnailCourseId: params.courseId,
+					thumbnailUploadError: thumbnail.error.message
+				});
+			if (!thumbnail.data.data)
+				return fail(502, {
+					form,
+					thumbnailCourseId: params.courseId,
+					thumbnailUploadError: 'The API did not confirm the thumbnail upload.'
+				});
+		}
+
+		form.data.modules = [];
+		form.data.thumbnail = null;
+		return message(form, 'Course details and new content saved.' as never);
 	},
-	addModule: async ({ params, request, locals }) => {
-		if (!canManageCourses(locals.user)) error(403, 'Only instructors can add course modules');
+	uploadThumbnail: async ({ params, request, locals }) => {
+		if (!canManageCourses(locals.user))
+			error(403, 'Only instructors can upload course thumbnails');
+
 		const formData = await request.formData();
-		const title = String(formData.get('title') ?? '').trim();
-		const description = String(formData.get('description') ?? '').trim();
-		const orderValue = String(formData.get('order') ?? '').trim();
-		const order = Number(orderValue);
-		if (!title || !description || !orderValue || !Number.isSafeInteger(order) || order < 0)
-			return fail(400, { courseActionError: 'Enter a module title and description.' });
-		const result = await call(() =>
-			locals.api.modules.coursesCourseIdModulesPost({
-				courseId: params.courseId,
-				createModuleRequest: { title, description, order: toInt(order) }
-			})
-		);
+		const courseId = String(formData.get('courseId') ?? '').trim();
+		const candidate = formData.get('thumbnail');
+		if (!courseId || courseId !== params.courseId)
+			return fail(400, { thumbnailUploadError: 'The course ID is invalid.' });
+		if (!candidate || typeof candidate === 'string' || candidate.size === 0)
+			return fail(400, {
+				thumbnailCourseId: params.courseId,
+				thumbnailUploadError: 'Choose an image file to upload.'
+			});
+		if (!COURSE_THUMBNAIL_TYPES.includes(candidate.type as (typeof COURSE_THUMBNAIL_TYPES)[number]))
+			return fail(400, {
+				thumbnailCourseId: params.courseId,
+				thumbnailUploadError: 'Choose a JPEG or PNG image.'
+			});
+
+		const result = await call(() => locals.api.uploadCourseThumbnail(params.courseId, candidate));
 		if (!result.ok)
 			return fail(
 				result.error.status >= 400 && result.error.status < 600 ? result.error.status : 502,
-				{ courseActionError: result.error.message }
+				{
+					thumbnailCourseId: params.courseId,
+					thumbnailUploadError: result.error.message
+				}
 			);
 		if (!result.data.data)
-			return fail(502, { courseActionError: 'The API did not confirm the module creation.' });
-		return {
-			courseActionSuccess: `Module "${result.data.data.title}" added with status ${result.data.data.status}.`
-		};
-	},
-	addLesson: async ({ params, request, locals }) => {
-		if (!canManageCourses(locals.user)) error(403, 'Only instructors can add course lessons');
-		const formData = await request.formData();
-		const moduleId = String(formData.get('moduleId') ?? '').trim();
-		const title = String(formData.get('title') ?? '').trim();
-		const description = String(formData.get('description') ?? '').trim();
-		const content = String(formData.get('content') ?? '').trim();
-		const orderValue = String(formData.get('order') ?? '').trim();
-		const order = Number(orderValue);
-		if (
-			!moduleId ||
-			!title ||
-			!description ||
-			!content ||
-			!orderValue ||
-			!Number.isSafeInteger(order) ||
-			order < 0
-		)
-			return fail(400, { courseActionError: 'Enter the lesson title, description, and content.' });
-		const result = await call(() =>
-			locals.api.lessons.coursesCourseIdModulesModuleIdLessonsPost({
-				courseId: params.courseId,
-				moduleId,
-				createLessonRequest: { title, description, content, order: toInt(order) }
-			})
-		);
-		if (!result.ok)
-			return fail(
-				result.error.status >= 400 && result.error.status < 600 ? result.error.status : 502,
-				{ courseActionError: result.error.message }
-			);
-		if (!result.data.data)
-			return fail(502, { courseActionError: 'The API did not confirm the lesson creation.' });
-		return {
-			courseActionSuccess: `Lesson "${result.data.data.title}" added with status ${result.data.data.status}.`
-		};
+			return fail(502, {
+				thumbnailCourseId: params.courseId,
+				thumbnailUploadError: 'The API did not confirm the thumbnail upload.'
+			});
+		return { thumbnailCourseId: params.courseId, thumbnailUploaded: true };
 	},
 	publishCourse: async ({ params, locals }) => {
 		if (!canManageCourses(locals.user)) error(403, 'Only instructors can publish courses');
@@ -124,7 +192,7 @@ export const actions: Actions = {
 			return fail(502, { courseActionError: 'The API did not confirm the course publication.' });
 		return {
 			courseActionSuccess: 'Course published.',
-			courseStatus: result.data.data.status
+			courseStatus: contentStatusLabel(result.data.data.status)
 		};
 	},
 	unpublishCourse: async ({ params, locals }) => {
@@ -141,7 +209,7 @@ export const actions: Actions = {
 			return fail(502, { courseActionError: 'The API did not confirm the course draft status.' });
 		return {
 			courseActionSuccess: 'Course returned to draft.',
-			courseStatus: result.data.data.status
+			courseStatus: contentStatusLabel(result.data.data.status)
 		};
 	},
 	deleteCourse: async ({ params, locals }) => {

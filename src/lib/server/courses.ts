@@ -1,5 +1,6 @@
 import { call, fromInt, toInt, type Api, type CallResult } from '#lib/server/api.ts';
 import type { CourseCatalogItemDto, LessonAssetDto, LessonDto, ModuleDto } from '#lib/api/index.ts';
+import { contentStatusLabel } from '#lib/utils/contentStatus.ts';
 import type {
 	ICatalogPage,
 	ICourseDetail,
@@ -25,7 +26,7 @@ const toLesson = (l: LessonDto): ILessonView => ({
 	description: l.description,
 	content: l.content,
 	order: fromInt(l.order),
-	status: l.status
+	status: contentStatusLabel(l.status)
 });
 
 const toAsset = (a: LessonAssetDto): ILessonAssetView => ({
@@ -147,7 +148,7 @@ export async function getCourse(
 							title: m.title,
 							description: m.description,
 							order: fromInt(m.order),
-							status: m.status,
+							status: contentStatusLabel(m.status),
 							lessons: (l.data.data ?? []).map(toLesson).sort(byOrder),
 							quizzes: m.quizzes
 						}

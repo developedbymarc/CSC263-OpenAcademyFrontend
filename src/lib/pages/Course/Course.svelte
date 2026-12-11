@@ -3,10 +3,11 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import { resolve } from '$app/paths';
 	import LinkButton from '#lib/components/Button/LinkButton.svelte';
-	import TextAreaInput from '#lib/components/Inputs/TextAreaInput.svelte';
-	import TextInput from '#lib/components/Inputs/TextInput.svelte';
+	import CourseForm from '#lib/pages/CourseCreation/CourseForm.svelte';
+	import type { ICourseData } from '#lib/forms.ts';
 	import type { ICourseDetail } from '#lib/types/entities/course.ts';
 	import type { CourseProgressDto } from '#lib/api/models/CourseProgressDto.ts';
+	import type { SuperValidated } from 'sveltekit-superforms';
 
 	let {
 		course,
@@ -14,6 +15,7 @@
 		progressError = null,
 		canViewStudentProgress = false,
 		canRequestCertificate = false,
+		editorData = null,
 		actionData = null,
 		certificateHtml,
 		certificateError = null
@@ -23,10 +25,14 @@
 		progressError?: string | null;
 		canViewStudentProgress?: boolean;
 		canRequestCertificate?: boolean;
+		editorData?: { form: SuperValidated<ICourseData> } | null;
 		actionData?: {
 			courseStatus?: string;
 			courseActionError?: string;
 			courseActionSuccess?: string;
+			thumbnailCourseId?: string;
+			thumbnailUploadError?: string;
+			thumbnailUploaded?: boolean;
 		} | null;
 		certificateHtml?: string;
 		certificateError?: string | null;
@@ -69,42 +75,15 @@
 			{#if actionData?.courseActionSuccess}
 				<p class="clr-accent" role="status">{actionData.courseActionSuccess}</p>
 			{/if}
-			<form
-				method="POST"
-				action="?/updateCourse"
-				use:enhanceWithPending={(pending) => (courseActionPending = pending ? 'update' : null)}
-				class="flex flex-direction-column gap-1"
-			>
-				{#each course.categories as category (category.id)}
-					<input type="hidden" name="categoryIds" value={category.id} />
-				{/each}
-				<TextInput label="Course title" name="title" type="text" value={course.title} required />
-				<TextAreaInput
-					label="Course description"
-					name="description"
-					value={course.description}
-					required
+			{#if editorData}
+				<CourseForm
+					data={editorData}
+					{actionData}
+					action="?/editCourse"
+					heading="edit course"
+					submitLabel="Save course"
 				/>
-				<div>
-					<Button type="submit" loading={courseActionPending === 'update'}
-						>Save course details</Button
-					>
-				</div>
-			</form>
-			<form
-				method="POST"
-				action="?/addModule"
-				use:enhanceWithPending={(pending) => (courseActionPending = pending ? 'add-module' : null)}
-				class="flex flex-direction-column gap-1"
-			>
-				<h4>Add module</h4>
-				<input type="hidden" name="order" value={course.modules.length} />
-				<TextInput label="Module title" name="title" type="text" required />
-				<TextAreaInput label="Module description" name="description" required />
-				<div>
-					<Button type="submit" loading={courseActionPending === 'add-module'}>Add module</Button>
-				</div>
-			</form>
+			{/if}
 			<div class="flex gap-1">
 				<form
 					method="POST"
@@ -217,27 +196,6 @@
 	{#each [...course.modules].sort((a, b) => a.order - b.order) as module (module.id)}
 		<section class="flex flex-direction-column gap-0-5">
 			<h3>{module.title} - Quizzes</h3>
-			{#if canViewStudentProgress}
-				<form
-					method="POST"
-					action="?/addLesson"
-					use:enhanceWithPending={(pending) =>
-						(courseActionPending = pending ? `add-lesson-${module.id}` : null)}
-					class="flex flex-direction-column gap-1"
-				>
-					<h4>Add lesson</h4>
-					<input type="hidden" name="moduleId" value={module.id} />
-					<input type="hidden" name="order" value={module.lessons.length} />
-					<TextInput label="Lesson title" name="title" type="text" required />
-					<TextAreaInput label="Lesson description" name="description" required />
-					<TextAreaInput label="Lesson content" name="content" required />
-					<div>
-						<Button type="submit" loading={courseActionPending === `add-lesson-${module.id}`}
-							>Add lesson</Button
-						>
-					</div>
-				</form>
-			{/if}
 			{#each module.quizzes as quiz (quiz.id)}
 				<LinkButton
 					class="button-outline button-flat"

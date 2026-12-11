@@ -48,7 +48,11 @@ export const actions = {
 			locals.api.me.meInfoPut({
 				updateMyInfoDto: {
 					generalInfo: { firstName, lastName },
-					...(profileUpdate ? { instructorProfile: profileUpdate } : {})
+					studentProfile: cur.studentProfile ?? null,
+					instructorProfile: profileUpdate ?? cur.instructorProfile ?? null,
+					moderatorProfile: cur.moderatorProfile ?? null,
+					adminProfile: cur.adminProfile ?? null,
+					rootProfile: cur.rootProfile ?? null
 				}
 			})
 		);

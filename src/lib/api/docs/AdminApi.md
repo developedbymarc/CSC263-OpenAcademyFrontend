@@ -9,7 +9,9 @@ All URIs are relative to *https://localhost:7034*
 | [**adminCreateModeratorPost**](AdminApi.md#admincreatemoderatorpost) | **POST** /Admin/create-moderator |  |
 | [**adminDashboardGet**](AdminApi.md#admindashboardget) | **GET** /Admin/dashboard |  |
 | [**adminDeleteModeratorModeratorIdDelete**](AdminApi.md#admindeletemoderatormoderatoriddelete) | **DELETE** /Admin/delete-moderator/{moderatorId} |  |
+| [**adminLessonsLessonIdStatusPatch**](AdminApi.md#adminlessonslessonidstatuspatch) | **PATCH** /Admin/lessons/{lessonId}/status |  |
 | [**adminModeratorsGet**](AdminApi.md#adminmoderatorsget) | **GET** /Admin/moderators |  |
+| [**adminModulesModuleIdStatusPatch**](AdminApi.md#adminmodulesmoduleidstatuspatch) | **PATCH** /Admin/modules/{moduleId}/status |  |
 | [**adminReportsPlatformGet**](AdminApi.md#adminreportsplatformget) | **GET** /Admin/reports/platform |  |
 | [**adminUsersGet**](AdminApi.md#adminusersget) | **GET** /Admin/users |  |
 | [**adminUsersUserIdDelete**](AdminApi.md#adminusersuseriddelete) | **DELETE** /Admin/users/{userId} |  |
@@ -349,6 +351,74 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## adminLessonsLessonIdStatusPatch
+
+> ModelApiResponse adminLessonsLessonIdStatusPatch(lessonId, updateAdminLessonStatusRequest)
+
+
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AdminApi,
+} from '';
+import type { AdminLessonsLessonIdStatusPatchRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new AdminApi();
+
+  const body = {
+    // string
+    lessonId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // UpdateAdminLessonStatusRequest
+    updateAdminLessonStatusRequest: ...,
+  } satisfies AdminLessonsLessonIdStatusPatchRequest;
+
+  try {
+    const data = await api.adminLessonsLessonIdStatusPatch(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **lessonId** | `string` |  | [Defaults to `undefined`] |
+| **updateAdminLessonStatusRequest** | [UpdateAdminLessonStatusRequest](UpdateAdminLessonStatusRequest.md) |  | |
+
+### Return type
+
+[**ModelApiResponse**](ModelApiResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`, `text/json`, `application/*+json`
+- **Accept**: `text/plain`, `application/json`, `text/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## adminModeratorsGet
 
 > ApiResponseOfIEnumerableOfGetAllModeratorsDto adminModeratorsGet()
@@ -395,6 +465,74 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `text/plain`, `application/json`, `text/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## adminModulesModuleIdStatusPatch
+
+> ModelApiResponse adminModulesModuleIdStatusPatch(moduleId, updateAdminModuleStatusRequest)
+
+
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AdminApi,
+} from '';
+import type { AdminModulesModuleIdStatusPatchRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new AdminApi();
+
+  const body = {
+    // string
+    moduleId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // UpdateAdminModuleStatusRequest
+    updateAdminModuleStatusRequest: ...,
+  } satisfies AdminModulesModuleIdStatusPatchRequest;
+
+  try {
+    const data = await api.adminModulesModuleIdStatusPatch(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **moduleId** | `string` |  | [Defaults to `undefined`] |
+| **updateAdminModuleStatusRequest** | [UpdateAdminModuleStatusRequest](UpdateAdminModuleStatusRequest.md) |  | |
+
+### Return type
+
+[**ModelApiResponse**](ModelApiResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`, `text/json`, `application/*+json`
 - **Accept**: `text/plain`, `application/json`, `text/json`
 
 

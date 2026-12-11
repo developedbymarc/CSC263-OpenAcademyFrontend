@@ -26,7 +26,11 @@ export const actions = {
 		// 1. course
 		const course = await call(() =>
 			api.courses.coursesPost({
-				createCourseRequest: { title: form.data.title, description: form.data.description }
+				createCourseRequest: {
+					title: form.data.title,
+					description: form.data.description,
+					categoryIds: form.data.categoryIds.map(toInt)
+				}
 			})
 		);
 		if (!course.ok) return applyApiError(form, course.error);

@@ -78,7 +78,10 @@ export const actions: Actions = {
 		const result = await call(() =>
 			locals.api.moderation.moderationReportsReportIdResolvePost({
 				reportId,
-				resolveReportRequest: { reason, note: note || null }
+				resolveReportRequest: {
+					reason: ['Resolved', 'Spam', 'Other'].indexOf(reason),
+					note: note || null
+				}
 			})
 		);
 		return result.ok

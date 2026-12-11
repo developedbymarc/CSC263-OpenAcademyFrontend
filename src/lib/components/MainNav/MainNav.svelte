@@ -36,7 +36,12 @@
 		<p class="clr-muted">|</p>
 
 		{#if user}
-			<span class="clr-muted">{user.firstName} {user.lastName}</span>
+			<div class="nav__user clr-muted">
+				{#if user.avatarUrl}
+					<img class="nav__avatar" src={user.avatarUrl} alt="" aria-hidden="true" />
+				{/if}
+				<span>{user.firstName} {user.lastName}</span>
+			</div>
 			<form method="POST" action="/auth/logout" onsubmit={() => (logoutPending = true)}>
 				<Button type="submit" loading={logoutPending} class="button-outline button-flat">Log out</Button>
 			</form>
@@ -65,6 +70,21 @@
 
 		.nav__heading {
 			font-size: var(--ffNav);
+		}
+
+		.nav__user {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			white-space: nowrap;
+		}
+
+		.nav__avatar {
+			width: 2rem;
+			height: 2rem;
+			border-radius: 50%;
+			object-fit: cover;
+			border: var(--globBorderThickness) solid var(--bgOverlay);
 		}
 	}
 </style>

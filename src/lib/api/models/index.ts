@@ -104,6 +104,8 @@ export * from './StudentCourseProgressDto';
 export * from './SubmitQuizAnswerRequest';
 export * from './SubmitQuizRequest';
 export * from './UpdateAdminCourseStatusRequest';
+export * from './UpdateAdminLessonStatusRequest';
+export * from './UpdateAdminModuleStatusRequest';
 export * from './UpdateAdminUserStatusRequest';
 export * from './UpdateCategoryRequest';
 export * from './UpdateCourseRequest';

@@ -9,6 +9,9 @@ import type { Actions } from './$types';
 const USER_STATUSES = ['Active', 'Disabled'] as const;
 const isUserStatus = (value: string): value is (typeof USER_STATUSES)[number] =>
 	USER_STATUSES.includes(value as (typeof USER_STATUSES)[number]);
+const userStatusCode = (value: (typeof USER_STATUSES)[number]) => USER_STATUSES.indexOf(value);
+const userStatusLabel = (value: number | string) =>
+	typeof value === 'number' ? (USER_STATUSES[value] ?? `Unknown (${value})`) : value;
 
 export const load = async ({ locals, url }) => {
 	if (!isAdmin(locals.user)) error(403, 'Admins only');
@@ -28,7 +31,15 @@ export const load = async ({ locals, url }) => {
 	return {
 		currentUserId: locals.user?.userId ?? null,
 		moderators: moderators.ok ? (moderators.data.data ?? []) : [],
-		accounts: accounts.ok ? accounts.data.data : null,
+		accounts: accounts.ok
+			? {
+					...accounts.data.data,
+					items: (accounts.data.data?.items ?? []).map((account) => ({
+						...account,
+						status: userStatusLabel(account.status)
+					}))
+				}
+			: null,
 		search,
 		page,
 		loadError:
@@ -85,7 +96,10 @@ export const actions: Actions = {
 		const result = await call(() =>
 			locals.api.admin.adminUsersUserIdStatusPatch({
 				userId,
-				updateAdminUserStatusRequest: { status, reason: reason || null }
+				updateAdminUserStatusRequest: {
+					status: userStatusCode(status),
+					reason: reason || null
+				}
 			})
 		);
 		return result.ok

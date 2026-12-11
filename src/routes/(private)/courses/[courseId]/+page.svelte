@@ -10,6 +10,7 @@
 	progressError={data.progressError}
 	canViewStudentProgress={data.canViewStudentProgress}
 	canRequestCertificate={data.canMarkComplete}
+	editorData={{ form: data.editorForm }}
 	actionData={form}
 	certificateHtml={form?.certificateHtml}
 	certificateError={form?.certificateError}
