@@ -163,23 +163,6 @@ vite.config.ts               Vite, SvelteKit, adapter, and test configuration
 3. Moderators handle alerts and flagged cases, resolving clear violations or escalating complex cases.
 4. Admins review escalated cases and document final decisions.
 
-## Testing and quality checks
-
-Run the same checks used for local validation:
-
-```bash
-npm run check
-npm run lint
-npm test
-npm run build
-```
-
-Browser tests use Playwright through Vitest's browser mode. If Chromium is not already installed in your environment, install it with:
-
-```bash
-npx playwright install chromium
-```
-
 ## Backend contract
 
 The generated client in `src/lib/api` is derived from the backend OpenAPI contract. When the backend API changes:
@@ -187,7 +170,6 @@ The generated client in `src/lib/api` is derived from the backend OpenAPI contra
 1. Update or regenerate the client under `src/lib/api`.
 2. Review generated models and API method names.
 3. Update server loaders/actions that consume affected endpoints.
-4. Run `npm run check`, `npm test`, and `npm run build`.
 
 Do not edit generated files without knowing which OpenAPI generation step owns them.
 
